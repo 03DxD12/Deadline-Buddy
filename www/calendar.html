@@ -39,7 +39,7 @@
             flex-wrap: wrap;
             padding: 6px;
             border: 1px solid rgba(231, 219, 213, 0.75);
-            border-radius: 16px;
+            border-radius: 18px;
             background: linear-gradient(135deg, rgba(255,255,254,0.88), rgba(255,240,243,0.72));
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.72), 0 10px 24px rgba(43,44,52,0.04);
         }
@@ -47,7 +47,7 @@
             min-width: 108px;
             min-height: 46px;
             padding: 10px 16px;
-            border-radius: 13px;
+            border-radius: 12px;
             border-color: rgba(255, 139, 167, 0.28);
             background: rgba(255,255,254,0.92);
             color: var(--text-heading);
@@ -131,6 +131,11 @@
             font-size: 0.95rem;
             color: var(--text-heading);
             margin-bottom: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+        .calendar-day-cell:focus-visible {
+            outline: 3px solid rgba(var(--primary-rgb), 0.35);
+            outline-offset: 2px;
         }
         .calendar-day-cell.has-tasks .day-number::after {
             content: "";
@@ -522,11 +527,11 @@
     </a>
 
     <!-- Day View Modal -->
-    <div class="modal-overlay hidden" id="dayModal">
+    <div class="modal-overlay hidden" id="dayModal" role="dialog" aria-modal="true" aria-labelledby="dayModalTitle">
         <div class="modal">
             <div class="modal-header">
                 <h3 id="dayModalTitle">Deadlines on Date</h3>
-                <button class="modal-close" id="closeDayModal">&times;</button>
+                <button type="button" class="modal-close" id="closeDayModal" aria-label="Close day deadlines">&times;</button>
             </div>
             <div id="dayModalList" style="display: flex; flex-direction: column; gap: 10px; margin-top: 12px;">
                 <!-- List of tasks due on selected day -->
@@ -588,8 +593,17 @@
                 renderCalendar();
             });
 
+            const dayModal = document.getElementById('dayModal');
             document.getElementById('closeDayModal').addEventListener('click', () => {
-                document.getElementById('dayModal').classList.add('hidden');
+                dayModal.classList.add('hidden');
+            });
+            dayModal.addEventListener('click', (e) => {
+                if (e.target === dayModal) dayModal.classList.add('hidden');
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !dayModal.classList.contains('hidden')) {
+                    dayModal.classList.add('hidden');
+                }
             });
 
             renderCalendar();
@@ -651,7 +665,16 @@
             const cell = document.createElement('div');
             cell.className = `calendar-day-cell ${isOtherMonth ? 'other-month' : ''} ${isToday ? 'today' : ''} ${tasks.length > 0 ? 'has-tasks' : ''}`;
             if (!isOtherMonth && tasks.length > 0) {
+                cell.setAttribute('tabindex', '0');
+                cell.setAttribute('role', 'button');
+                cell.setAttribute('aria-label', `${dateStr}: ${tasks.length} deadline${tasks.length === 1 ? '' : 's'}`);
                 cell.addEventListener('click', () => showDayModal(dateStr, tasks));
+                cell.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        showDayModal(dateStr, tasks);
+                    }
+                });
             }
 
             const numDiv = document.createElement('div');

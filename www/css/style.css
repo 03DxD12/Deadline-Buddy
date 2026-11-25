@@ -780,7 +780,7 @@ body {
     font-size: 0.92rem;
     font-weight: 600;
     border-radius: 14px;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
     position: relative;
     overflow: hidden;
     isolation: isolate;
@@ -1579,7 +1579,7 @@ body {
     border: 1.5px solid var(--border-color);
     border-radius: 8px;
     cursor: pointer;
-    transition: all var(--duration-base) var(--ease-soft);
+    transition: transform var(--duration-base) var(--ease-soft), border-color var(--duration-base) var(--ease-soft), background-color var(--duration-base) var(--ease-soft);
     user-select: none;
 }
 
@@ -1682,7 +1682,7 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    transition: all var(--duration-base) var(--ease-soft);
+    transition: transform var(--duration-base) var(--ease-soft), background-color var(--duration-base) var(--ease-soft), color var(--duration-base) var(--ease-soft), border-color var(--duration-base) var(--ease-soft), box-shadow var(--duration-base) var(--ease-soft);
 }
 
 .filter-tab-pill:hover {
@@ -2994,10 +2994,21 @@ input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator:hov
 .modal-close {
     background: none;
     border: none;
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 1.5rem;
     cursor: pointer;
     color: var(--text-muted);
-    transition: color var(--duration-base) var(--ease-soft), transform var(--duration-base) var(--ease-soft);
+    transition: color var(--duration-base) var(--ease-soft), transform var(--duration-base) var(--ease-soft), background-color var(--duration-base) var(--ease-soft);
+}
+
+.modal-close:focus-visible {
+    outline: 3px solid rgba(var(--primary-rgb), 0.35);
+    outline-offset: 2px;
 }
 
 .modal-close:hover {
@@ -3756,7 +3767,7 @@ input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator:hov
         text-decoration: none;
         font-size: 0.72rem;
         font-weight: 600;
-        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease, background-color 0.2s ease;
         position: relative;
     }
 
@@ -4416,7 +4427,7 @@ input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator:hov
     color: var(--text-muted, #72757e);
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     min-height: 44px;
 }
 .page-tab-btn:hover {
@@ -4494,4 +4505,17 @@ input[type="datetime-local"].form-control::-webkit-calendar-picker-indicator:hov
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
+}
+
+/* Typography & Numerical Stability Polish */
+h1, h2, h3 {
+    text-wrap: balance;
+}
+
+.badge-dot,
+.filter-tab-count,
+.page-tab-badge,
+.stat-value,
+.nav-badge {
+    font-variant-numeric: tabular-nums;
 }
