@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Requirement Details - Deadline Buddy</title>
+    <title>Task Details - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,8 +78,8 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-search" aria-hidden="true"></span>Requirement View</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Review details, subtasks, and countdown timer</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-search" aria-hidden="true"></span>Task Details</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Review details, checklist progress, and deadline countdown</p>
                 </div>
 
                 <a href="tasks.html" class="btn btn-secondary btn-return" aria-label="Return to tasks list">
@@ -151,7 +151,7 @@
             if (!currentTask) {
                 container.innerHTML = `
                     <div class="card" style="text-align: center; padding: 40px;">
-                        <h3>Requirement Not Found</h3>
+                        <h3>Task Not Found</h3>
                         <p style="color: var(--text-muted); margin-bottom: 20px;">The requested task might have been removed.</p>
                         <a href="tasks.html" class="btn btn-primary btn-return">
                             <span class="app-icon icon-back" aria-hidden="true"></span>
@@ -166,10 +166,12 @@
             }
 
             const subjects = Storage.getSubjects();
-            const subject = subjects.find(s => s.id === currentTask.subjectId);
-            const urgency = Deadline.getUrgencyState(currentTask.dueDate);
+            const subject = subjects.find(s => String(s.id) === String(currentTask.categoryId || currentTask.subjectId));
+            const projects = typeof Storage.getProjects === 'function' ? Storage.getProjects() : [];
+            const project = projects.find(p => String(p.id) === String(currentTask.projectId));
+            const urgency = Deadline.getUrgencyState(currentTask.dueDate, currentTask.dueTime, currentTask.status);
             const subtasks = currentTask.subtasks || [];
-            const doneCount = subtasks.filter(s => s.completed).length;
+            const doneCount = subtasks.filter(s => s.completed || s.isCompleted).length;
             const progressPercent = subtasks.length > 0 ? Math.round((doneCount / subtasks.length) * 100) : 0;
 
             container.innerHTML = `
@@ -177,11 +179,12 @@
                 <div class="card" style="margin-bottom: 20px;">
                     <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; flex-wrap: wrap;">
                         <div>
-                            <span class="badge badge-normal category-badge" style="margin-bottom: 8px;">${formatRequirementCategory(currentTask.type || currentTask.taskType || 'Requirement')}</span>
+                            <span class="badge badge-normal category-badge" style="margin-bottom: 8px;">${formatTaskType(currentTask.type || currentTask.taskType || 'Personal')}</span>
                             <h2 style="margin: 4px 0 8px 0; font-size: 1.5rem; color: var(--text-heading);">${currentTask.title}</h2>
                             <div style="font-size: 0.95rem; color: var(--text-muted);">
-                                Subject: <strong style="color: var(--text-main);">${subject ? subject.name : 'Unspecified'}</strong> 
-                                ${subject && subject.teacher ? ` &bull; Adviser: ${subject.teacher}` : ''}
+                                Category: <strong style="color: var(--text-main);">${subject ? subject.name : 'General'}</strong>
+                                ${project ? ` &bull; Project: <strong style="color: var(--text-main);">${project.name}</strong>` : ''}
+                                ${subject && (subject.contact || subject.teacher) ? ` &bull; Contact: ${subject.contact || subject.teacher}` : ''}
                             </div>
                         </div>
                         <span class="badge ${urgency.badgeClass}" style="font-size: 0.9rem; padding: 8px 16px;" data-due-date="${currentTask.dueDate}">
@@ -221,7 +224,7 @@
                 <!-- Instructions & Notes Card -->
                 <div class="card" style="margin-bottom: 20px;">
                     <h3 style="font-size: 1.1rem; margin-top: 0; margin-bottom: 12px; border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
-                        <span class="title-with-icon"><span class="app-icon icon-pin" aria-hidden="true"></span>Requirement Notes & Instructions</span>
+                        <span class="title-with-icon"><span class="app-icon icon-pin" aria-hidden="true"></span>Task Notes &amp; Details</span>
                     </h3>
                     <div style="font-size: 0.92rem; line-height: 1.6; color: var(--text-main); white-space: pre-line;">
                         ${currentTask.description ? currentTask.description : '<em style="color: var(--text-muted);">No additional notes or instructions provided.</em>'}
@@ -240,7 +243,7 @@
                     </div>
 
                     <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0 0 12px;">
-                        The backend push scheduler monitors these timestamps and delivers alerts even when the browser or PWA is closed.
+                        Reminders use local device alarms (Android app) and Web Push or in-app alerts (browser) based on your device permissions and connectivity.
                     </p>
 
                     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;">
@@ -269,16 +272,16 @@
                     <div class="action-row-split">
                         <div class="destructive-actions">
                             <button onclick="deleteCurrentTask()" class="btn btn-danger" style="padding: 9px 18px;">
-                                <span class="app-icon icon-delete" aria-hidden="true"></span> Delete Requirement
+                                <span class="app-icon icon-delete" aria-hidden="true"></span> Delete Task
                             </button>
                         </div>
 
                         <div class="primary-actions">
                             <a href="task-form.html?id=${currentTask.id}" class="btn btn-secondary" style="padding: 9px 18px;">
-                                <span class="app-icon icon-edit" aria-hidden="true"></span> Edit Requirement
+                                <span class="app-icon icon-edit" aria-hidden="true"></span> Edit Task
                             </a>
                             <button onclick="toggleMainStatus()" class="btn ${currentTask.status === 'Completed' ? 'btn-secondary' : 'btn-success'}" style="padding: 10px 22px; font-weight: 800;">
-                                ${currentTask.status === 'Completed' ? 'Reopen Requirement' : 'Mark Entire Requirement Completed'}
+                                ${currentTask.status === 'Completed' ? 'Reopen Task' : 'Mark Task Completed'}
                             </button>
                         </div>
                     </div>
@@ -316,7 +319,7 @@
         };
 
         window.deleteCurrentTask = () => {
-            if (confirm('Are you sure you want to delete this requirement?')) {
+            if (confirm('Are you sure you want to delete this task?')) {
                 Storage.deleteTask(currentTask.id);
                 window.location.href = 'tasks.html';
             }

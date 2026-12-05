@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Save Requirement - Deadline Buddy</title>
+    <title>Save Task - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,8 +78,8 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;" id="formHeading"><span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>Add Academic Requirement</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Fill in the details below to set up your deadline reminder</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;" id="formHeading"><span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>Add New Task</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Set up your task details, category, project, and reminder</p>
                 </div>
 
                 <a href="tasks.html" class="btn btn-secondary btn-return" aria-label="Return to tasks list">
@@ -96,54 +96,61 @@
                 <form id="taskForm">
                     <input type="hidden" id="taskId">
                     
-                    <!-- Chunk 1: Requirement Essentials (Miller's Law) -->
+                    <!-- Chunk 1: Task Essentials -->
                     <div class="form-chunk-card">
                         <div class="form-chunk-header">
                             <div class="form-chunk-icon">📝</div>
                             <div class="form-chunk-title-wrap">
-                                <h3>Requirement Essentials</h3>
-                                <p>Name your academic requirement and assign it to the proper subject</p>
+                                <h3>Task Essentials</h3>
+                                <p>Name your task and optionally group it under a category or project</p>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="taskTitle">Requirement Title *</label>
-                            <input type="text" id="taskTitle" class="form-control" placeholder="e.g., Practical Research 2 Chapter 1-3 Draft" required>
-                            <span class="form-helper-text">Enter the full assignment, project, or exam title given by your teacher.</span>
+                            <label for="taskTitle">Task Title *</label>
+                            <input type="text" id="taskTitle" class="form-control" placeholder="e.g., Pay utility bills, Submit client report, Review notes" required>
+                            <span class="form-helper-text">Enter a clear, actionable title for what you need to get done.</span>
                         </div>
 
-                        <div class="grid grid-2">
+                        <div class="grid grid-3">
                             <div class="form-group">
-                                <label for="subjectId">Subject *</label>
-                                <select id="subjectId" class="form-control" required>
-                                    <option value="">-- Select Subject --</option>
+                                <label for="subjectId">Category (Optional)</label>
+                                <select id="subjectId" class="form-control">
+                                    <option value="">General (No Category)</option>
                                 </select>
                             </div>
                             <div class="form-group">
-                                <label for="taskType">Category / Type *</label>
-                                <select id="taskType" class="form-control" required>
-                                    <option value="Assignment">📝 Assignment</option>
+                                <label for="projectId">Project (Optional)</label>
+                                <select id="projectId" class="form-control">
+                                    <option value="">None (Standalone Task)</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="taskType">Task Type</label>
+                                <select id="taskType" class="form-control">
+                                    <option value="Personal">🏠 Personal</option>
+                                    <option value="Work">💼 Work</option>
+                                    <option value="Study">📚 Study</option>
+                                    <option value="Business">📈 Business</option>
+                                    <option value="Finance">💳 Finance</option>
+                                    <option value="Appointment">📅 Appointment</option>
+                                    <option value="Meeting">🤝 Meeting</option>
+                                    <option value="Health">❤️ Health</option>
+                                    <option value="Errand">🛒 Errand</option>
                                     <option value="Project">📊 Project</option>
-                                    <option value="Quiz">🧠 Quiz</option>
-                                    <option value="Exam">💯 Exam</option>
-                                    <option value="Activity">🎯 Activity</option>
-                                    <option value="Performance Task">🎭 Performance Task</option>
-                                    <option value="Research">🔍 Research Requirement</option>
-                                    <option value="Presentation">🗣️ Presentation</option>
-                                    <option value="Written Work">✍️ Written Work</option>
                                     <option value="Other">✨ Other</option>
                                 </select>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Chunk 2: Schedule & Urgency (Miller's Law & Proximity) -->
+                    <!-- Chunk 2: Schedule & Urgency -->
                     <div class="form-chunk-card">
                         <div class="form-chunk-header">
                             <div class="form-chunk-icon">⏰</div>
                             <div class="form-chunk-title-wrap">
-                                <h3>Schedule & Priority</h3>
-                                <p>Set when this requirement is due and how urgent it is</p>
+                                <h3>Schedule &amp; Priority</h3>
+                                <p>Set when this task is due and how urgent it is</p>
                             </div>
                         </div>
 
@@ -250,9 +257,9 @@
                         </div>
 
                         <div class="form-group">
-                            <label for="description">Requirement Notes & Instructions</label>
-                            <textarea id="description" class="form-control" rows="3" placeholder="Add specific guidelines, rubrics, link references, or teacher notes..."></textarea>
-                            <span class="form-helper-text">Include key requirements, submission portal links, formatting guides, or scoring criteria.</span>
+                            <label for="description">Task Notes &amp; Details</label>
+                            <textarea id="description" class="form-control" rows="3" placeholder="Add helpful details, links, addresses, or instructions..."></textarea>
+                            <span class="form-helper-text">Optional notes, reference links, or reminders for completing this task.</span>
                         </div>
                     </div>
 
@@ -363,7 +370,7 @@
                     <div class="card" style="display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 24px; padding: 16px 20px;">
                         <a href="tasks.html" class="btn btn-secondary">Cancel</a>
                         <button type="submit" class="btn btn-primary" style="padding: 11px 28px; font-size: 0.95rem; font-weight: 800;">
-                            <span class="app-icon icon-save" aria-hidden="true"></span> Save Requirement
+                            <span class="app-icon icon-save" aria-hidden="true"></span> Save Task
                         </button>
                     </div>
                 </form>
@@ -432,16 +439,17 @@
             let pickerSelectedDate = new Date();
             let pickerViewDate = new Date();
 
-            // Populate subjects
+            // Populate optional categories and projects
             const subjects = Storage.getSubjects();
-            if (subjects.length === 0) {
-                alert('Please add at least one subject first!');
-                window.location.href = 'subjects.html';
-                return;
-            }
-
-            subjectSelect.innerHTML = '<option value="">-- Select Subject --</option>' +
+            subjectSelect.innerHTML = '<option value="">General (No Category)</option>' +
                 subjects.map(s => `<option value="${s.id}">${s.name || s.subjectName}</option>`).join('');
+
+            const projectSelect = document.getElementById('projectId');
+            const projects = typeof Storage.getProjects === 'function' ? Storage.getProjects() : [];
+            if (projectSelect) {
+                projectSelect.innerHTML = '<option value="">None (Standalone Task)</option>' +
+                    projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+            }
 
             // Subtask DOM generator
             function createSubtaskRow(title = '', completed = false) {
@@ -470,11 +478,20 @@
             if (taskId) {
                 const task = Storage.getTasks().find(t => String(t.id) === String(taskId));
                 if (task) {
-                    document.getElementById('formHeading').innerHTML = '<span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>Edit Academic Requirement</span>';
+                    document.getElementById('formHeading').innerHTML = '<span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>Edit Task</span>';
                     document.getElementById('taskId').value = task.id;
                     document.getElementById('taskTitle').value = task.title;
-                    document.getElementById('subjectId').value = task.subjectId;
-                    document.getElementById('taskType').value = task.type || task.taskType || 'Assignment';
+                    document.getElementById('subjectId').value = task.categoryId || task.subjectId || '';
+                    if (projectSelect) projectSelect.value = task.projectId || '';
+                    const taskTypeEl = document.getElementById('taskType');
+                    const incomingType = task.type || task.taskType || 'Personal';
+                    if (taskTypeEl && !Array.from(taskTypeEl.options).some(o => o.value === incomingType)) {
+                        const opt = document.createElement('option');
+                        opt.value = incomingType;
+                        opt.textContent = incomingType;
+                        taskTypeEl.appendChild(opt);
+                    }
+                    document.getElementById('taskType').value = incomingType;
                     document.getElementById('priority').value = task.priority || 'Medium';
                     document.getElementById('status').value = task.status || 'Pending';
                     document.getElementById('description').value = task.description || '';
@@ -782,7 +799,9 @@
 
                 const taskData = {
                     title,
-                    subjectId,
+                    subjectId: subjectId || null,
+                    categoryId: subjectId || null,
+                    projectId: projectSelect ? (projectSelect.value || null) : null,
                     type,
                     dueDate: new Date(dueDate).toISOString(),
                     priority,
@@ -794,10 +813,10 @@
 
                 if (id) {
                     Storage.updateTask(id, taskData);
-                    if (typeof queueFeedbackToast === 'function') queueFeedbackToast('Requirement updated successfully.', 'success');
+                    if (typeof queueFeedbackToast === 'function') queueFeedbackToast('Task updated successfully.', 'success');
                 } else {
                     Storage.saveTask(taskData);
-                    if (typeof queueFeedbackToast === 'function') queueFeedbackToast('Requirement added successfully.', 'success');
+                    if (typeof queueFeedbackToast === 'function') queueFeedbackToast('Task added successfully.', 'success');
                 }
 
                 window.location.href = 'tasks.html';

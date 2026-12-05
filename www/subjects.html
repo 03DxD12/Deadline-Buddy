@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Subject Management - Deadline Buddy</title>
+    <title>Categories, Projects &amp; Schedules - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,16 +78,16 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-subjects" aria-hidden="true"></span>Subjects</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Organize your Grade 12 subjects, advisers, and schedules</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-subjects" aria-hidden="true"></span>Categories, Projects &amp; Schedules</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Organize your life, work, study, or business in one place</p>
                 </div>
 
-                <button class="btn btn-primary" id="openAddSubjectBtn">
-                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add New Subject
+                <button class="btn btn-primary" id="openPrimaryAddBtn">
+                    <span class="app-icon icon-plus" aria-hidden="true"></span> <span id="primaryAddLabel">Add Category</span>
                 </button>
 
                 <div class="notification-wrapper">
-                    <button class="icon-btn" id="notifBtn" title="Notifications">
+                    <button class="icon-btn" id="notifBtn" title="Notifications" aria-label="Notifications">
                         <span class="app-icon icon-bell" aria-hidden="true"></span>
                         <span class="badge-dot hidden" id="notifBadge"></span>
                     </button>
@@ -105,68 +105,179 @@
 
             <!-- Container -->
             <div class="container">
-                <div class="subject-guide">
-                    <div class="subject-guide-main">
-                        <span class="subject-guide-icon app-icon icon-info" aria-hidden="true"></span>
+                <!-- Segmented Switcher: Categories | Projects | Schedules -->
+                <div class="page-tabs" role="tablist" aria-label="Workspace Organizer Sections">
+                    <button type="button" class="page-tab-btn active" id="tabCategories" role="tab" aria-selected="true">
+                        <span>🏷️ Categories</span>
+                        <span class="page-tab-badge" id="badgeCategories">0</span>
+                    </button>
+                    <button type="button" class="page-tab-btn" id="tabProjects" role="tab" aria-selected="false">
+                        <span>📁 Projects</span>
+                        <span class="page-tab-badge" id="badgeProjects">0</span>
+                    </button>
+                    <button type="button" class="page-tab-btn" id="tabSchedules" role="tab" aria-selected="false">
+                        <span>🗓️ Schedules</span>
+                        <span class="page-tab-badge" id="badgeSchedules">0</span>
+                    </button>
+                </div>
+
+                <!-- Categories Section -->
+                <section id="sectionCategories" aria-labelledby="tabCategories">
+                    <div class="subject-summary-strip">
                         <div>
-                            <h2>Build Your Subject List</h2>
-                            <p>Add each subject with teacher and schedule. Deadline Buddy uses this to group requirements and show Today's Classes on the dashboard.</p>
+                            <span>Categories</span>
+                            <strong class="stat-value" id="subjectTotalCount">0</strong>
+                        </div>
+                        <div>
+                            <span>Total Tasks</span>
+                            <strong class="stat-value" id="subjectRequirementCount">0</strong>
+                        </div>
+                        <div>
+                            <span>Pending Tasks</span>
+                            <strong class="stat-value" id="subjectPendingCount">0</strong>
                         </div>
                     </div>
-                    <div class="subject-guide-actions">
-                        <a href="dashboard.html" class="btn btn-secondary"><span class="app-icon icon-home" aria-hidden="true"></span> Dashboard</a>
-                        <a href="tasks.html" class="btn btn-secondary"><span class="app-icon icon-tasks" aria-hidden="true"></span> Requirements</a>
-                    </div>
-                </div>
+                    <div class="grid grid-3" id="subjectsGrid"></div>
+                </section>
 
-                <div class="subject-summary-strip">
-                    <div>
-                        <span>Total Subjects</span>
-                        <strong id="subjectTotalCount">0</strong>
-                    </div>
-                    <div>
-                        <span>Total Requirements</span>
-                        <strong id="subjectRequirementCount">0</strong>
-                    </div>
-                    <div>
-                        <span>Pending Requirements</span>
-                        <strong id="subjectPendingCount">0</strong>
-                    </div>
-                </div>
+                <!-- Projects Section -->
+                <section id="sectionProjects" class="hidden" aria-labelledby="tabProjects">
+                    <div class="grid grid-3" id="projectsGrid"></div>
+                </section>
 
-                <!-- Subjects Grid -->
-                <div class="grid grid-3" id="subjectsGrid">
-                    <!-- Rendered dynamically -->
-                </div>
+                <!-- Schedules Section -->
+                <section id="sectionSchedules" class="hidden" aria-labelledby="tabSchedules">
+                    <div class="grid grid-2" id="schedulesGrid"></div>
+                </section>
             </div>
         </main>
     </div>
 
-    <!-- Add / Edit Subject Modal -->
-    <div class="modal-overlay hidden" id="subjectModal">
+    <!-- Add / Edit Category Modal -->
+    <div class="modal-overlay hidden" id="subjectModal" role="dialog" aria-modal="true" aria-labelledby="subjectModalTitle">
         <div class="modal">
             <div class="modal-header">
-                <h3 id="subjectModalTitle">Add New Subject</h3>
-                <button class="modal-close" id="closeSubjectModal">&times;</button>
+                <h3 id="subjectModalTitle">Add Category</h3>
+                <button type="button" class="modal-close" id="closeSubjectModal" aria-label="Close modal">&times;</button>
             </div>
             <form id="subjectForm">
                 <input type="hidden" id="subjectId">
                 <div class="form-group">
-                    <label for="subjectName">Subject Name *</label>
-                    <input type="text" id="subjectName" class="form-control" placeholder="e.g., General Mathematics" required>
+                    <label for="subjectName">Category Name *</label>
+                    <input type="text" id="subjectName" class="form-control" placeholder="e.g., Personal, Work, Study, Fitness, Finance" required>
                 </div>
                 <div class="form-group">
-                    <label for="teacherName">Teacher / Instructor Name</label>
-                    <input type="text" id="teacherName" class="form-control" placeholder="e.g., Mr. Juan Cruz">
+                    <label for="teacherName">Optional Contact / Person</label>
+                    <input type="text" id="teacherName" class="form-control" placeholder="e.g., Team Lead, Client, Instructor (optional)">
                 </div>
                 <div class="form-group">
-                    <label for="subjectSchedule">Schedule / Class Notes</label>
-                    <textarea id="subjectSchedule" class="form-control" rows="3" placeholder="e.g., Mon/Wed/Fri 8:00 AM - 9:30 AM Room 204"></textarea>
+                    <label for="subjectSchedule">Default Schedule / Notes (Optional)</label>
+                    <textarea id="subjectSchedule" class="form-control" rows="3" placeholder="e.g., Mon–Fri 9:00 AM - 5:00 PM, or general notes"></textarea>
                 </div>
                 <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
                     <button type="button" class="btn btn-secondary" id="cancelSubjectModal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        <span class="app-icon icon-save" aria-hidden="true"></span> Save Subject
+                        <span class="app-icon icon-save" aria-hidden="true"></span> Save Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Project Modal -->
+    <div class="modal-overlay hidden" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="projectModalTitle">Add Project</h3>
+                <button type="button" class="modal-close" id="closeProjectModal" aria-label="Close project modal">&times;</button>
+            </div>
+            <form id="projectForm">
+                <input type="hidden" id="projectId">
+                <div class="form-group">
+                    <label for="projectName">Project Name *</label>
+                    <input type="text" id="projectName" class="form-control" placeholder="e.g., Website Launch, Home Renovation, Event Plan" required>
+                </div>
+                <div class="grid grid-2" style="gap: 12px;">
+                    <div class="form-group">
+                        <label for="projectCategoryId">Category (Optional)</label>
+                        <select id="projectCategoryId" class="form-control">
+                            <option value="">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="projectStatus">Status</label>
+                        <select id="projectStatus" class="form-control">
+                            <option value="Active">Active</option>
+                            <option value="On Hold">On Hold</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">Description (Optional)</label>
+                    <textarea id="projectDescription" class="form-control" rows="3" placeholder="Brief summary or goals for this project"></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" id="cancelProjectModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="app-icon icon-save" aria-hidden="true"></span> Save Project
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add / Edit Schedule Modal -->
+    <div class="modal-overlay hidden" id="scheduleModal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="scheduleModalTitle">Add Schedule / Event</h3>
+                <button type="button" class="modal-close" id="closeScheduleModal" aria-label="Close schedule modal">&times;</button>
+            </div>
+            <form id="scheduleForm">
+                <input type="hidden" id="scheduleId">
+                <div class="form-group">
+                    <label for="scheduleTitle">Activity / Event Title *</label>
+                    <input type="text" id="scheduleTitle" class="form-control" placeholder="e.g., Team Standup, Dentist Appointment, Workout" required>
+                </div>
+                <div class="grid grid-3" style="gap: 10px;">
+                    <div class="form-group">
+                        <label for="scheduleDate">Date (Optional)</label>
+                        <input type="date" id="scheduleDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleStartTime">Start Time</label>
+                        <input type="time" id="scheduleStartTime" class="form-control" value="09:00">
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleEndTime">End Time</label>
+                        <input type="time" id="scheduleEndTime" class="form-control">
+                    </div>
+                </div>
+                <div class="grid grid-2" style="gap: 12px;">
+                    <div class="form-group">
+                        <label for="scheduleCategoryId">Category (Optional)</label>
+                        <select id="scheduleCategoryId" class="form-control">
+                            <option value="">General</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleLocation">Location (Optional)</label>
+                        <input type="text" id="scheduleLocation" class="form-control" placeholder="e.g., Office, Zoom, Clinic">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="scheduleRecurring">Repeat Days (Optional)</label>
+                    <input type="text" id="scheduleRecurring" class="form-control" placeholder="e.g., Mon, Wed, Fri or MWF (leave blank for one-time)">
+                </div>
+                <div class="form-group">
+                    <label for="scheduleNotes">Notes (Optional)</label>
+                    <textarea id="scheduleNotes" class="form-control" rows="2" placeholder="Agenda, items to bring, or reminders"></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" id="cancelScheduleModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="app-icon icon-save" aria-hidden="true"></span> Save Schedule
                     </button>
                 </div>
             </form>
@@ -206,76 +317,163 @@
     <script src="js/pwa.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('subjectModal');
-            const openModalBtn = document.getElementById('openAddSubjectBtn');
-            const closeModalBtn = document.getElementById('closeSubjectModal');
-            const cancelModalBtn = document.getElementById('cancelSubjectModal');
+            let activeSection = 'categories';
+
+            const tabCategories = document.getElementById('tabCategories');
+            const tabProjects = document.getElementById('tabProjects');
+            const tabSchedules = document.getElementById('tabSchedules');
+            const secCategories = document.getElementById('sectionCategories');
+            const secProjects = document.getElementById('sectionProjects');
+            const secSchedules = document.getElementById('sectionSchedules');
+            const primaryAddBtn = document.getElementById('openPrimaryAddBtn');
+            const primaryAddLabel = document.getElementById('primaryAddLabel');
+
+            function switchSection(section) {
+                activeSection = section;
+                const map = {
+                    categories: { tab: tabCategories, sec: secCategories, btnLabel: 'Add Category' },
+                    projects:   { tab: tabProjects,   sec: secProjects,   btnLabel: 'Add Project' },
+                    schedules:  { tab: tabSchedules,  sec: secSchedules,  btnLabel: 'Add Schedule' }
+                };
+                Object.keys(map).forEach(k => {
+                    const isActive = k === section;
+                    map[k].tab.classList.toggle('active', isActive);
+                    map[k].tab.setAttribute('aria-selected', String(isActive));
+                    map[k].sec.classList.toggle('hidden', !isActive);
+                });
+                primaryAddLabel.textContent = map[section].btnLabel;
+            }
+
+            tabCategories.addEventListener('click', () => switchSection('categories'));
+            tabProjects.addEventListener('click', () => switchSection('projects'));
+            tabSchedules.addEventListener('click', () => switchSection('schedules'));
+
+            const urlTab = new URLSearchParams(window.location.search).get('tab');
+            if (urlTab === 'projects' || urlTab === 'schedules' || urlTab === 'categories') {
+                switchSection(urlTab);
+            }
+
+            // Category Modal
+            const subjectModal = document.getElementById('subjectModal');
             const subjectForm = document.getElementById('subjectForm');
+            const hideSubjectModal = () => subjectModal.classList.add('hidden');
+            document.getElementById('closeSubjectModal').addEventListener('click', hideSubjectModal);
+            document.getElementById('cancelSubjectModal').addEventListener('click', hideSubjectModal);
 
-            const subjectIdInput = document.getElementById('subjectId');
-            const subjectNameInput = document.getElementById('subjectName');
-            const teacherNameInput = document.getElementById('teacherName');
-            const subjectScheduleInput = document.getElementById('subjectSchedule');
+            // Project Modal
+            const projectModal = document.getElementById('projectModal');
+            const projectForm = document.getElementById('projectForm');
+            const hideProjectModal = () => projectModal.classList.add('hidden');
+            document.getElementById('closeProjectModal').addEventListener('click', hideProjectModal);
+            document.getElementById('cancelProjectModal').addEventListener('click', hideProjectModal);
 
-            function renderSubjects() {
-                const subjects = Storage.getSubjects();
+            // Schedule Modal
+            const scheduleModal = document.getElementById('scheduleModal');
+            const scheduleForm = document.getElementById('scheduleForm');
+            const hideScheduleModal = () => scheduleModal.classList.add('hidden');
+            document.getElementById('closeScheduleModal').addEventListener('click', hideScheduleModal);
+            document.getElementById('cancelScheduleModal').addEventListener('click', hideScheduleModal);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    hideSubjectModal();
+                    hideProjectModal();
+                    hideScheduleModal();
+                }
+            });
+
+            function populateCategorySelects() {
+                const cats = Storage.getSubjects();
+                const opts = '<option value="">General</option>' + cats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+                document.getElementById('projectCategoryId').innerHTML = opts;
+                document.getElementById('scheduleCategoryId').innerHTML = opts;
+            }
+
+            primaryAddBtn.addEventListener('click', () => {
+                populateCategorySelects();
+                if (activeSection === 'categories') {
+                    subjectForm.reset();
+                    document.getElementById('subjectId').value = '';
+                    document.getElementById('subjectModalTitle').textContent = 'Add Category';
+                    subjectModal.classList.remove('hidden');
+                } else if (activeSection === 'projects') {
+                    projectForm.reset();
+                    document.getElementById('projectId').value = '';
+                    document.getElementById('projectModalTitle').textContent = 'Add Project';
+                    projectModal.classList.remove('hidden');
+                } else {
+                    scheduleForm.reset();
+                    document.getElementById('scheduleId').value = '';
+                    document.getElementById('scheduleStartTime').value = '09:00';
+                    document.getElementById('scheduleModalTitle').textContent = 'Add Schedule / Event';
+                    scheduleModal.classList.remove('hidden');
+                }
+            });
+
+            function renderAll() {
+                renderCategories();
+                renderProjects();
+                renderSchedules();
+            }
+
+            function renderCategories() {
+                const categories = Storage.getSubjects();
                 const tasks = Storage.getTasks();
                 const grid = document.getElementById('subjectsGrid');
                 const totalPending = tasks.filter(t => t.status !== 'Completed').length;
 
-                document.getElementById('subjectTotalCount').textContent = subjects.length;
+                document.getElementById('subjectTotalCount').textContent = categories.length;
                 document.getElementById('subjectRequirementCount').textContent = tasks.length;
                 document.getElementById('subjectPendingCount').textContent = totalPending;
+                document.getElementById('badgeCategories').textContent = categories.length;
 
-                if (subjects.length === 0) {
+                if (categories.length === 0) {
                     grid.innerHTML = `
                         <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
                             <div class="empty-state-icon app-icon icon-subjects" aria-hidden="true"></div>
-                            <h3>No Subjects Added Yet</h3>
-                            <p style="color: var(--text-muted); margin-bottom: 20px;">Add your Grade 12 subjects to organize your academic tasks easily.</p>
-                            <button class="btn btn-primary" onclick="document.getElementById('openAddSubjectBtn').click()">Add First Subject</button>
+                            <h3>No Categories Yet</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">Create categories like Personal, Work, Study, or Finance to group your tasks.</p>
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('openPrimaryAddBtn').click()">Add First Category</button>
                         </div>
                     `;
                     return;
                 }
 
-                grid.innerHTML = subjects.map(sub => {
-                    const taskCount = tasks.filter(t => t.subjectId === sub.id).length;
-                    const pendingCount = tasks.filter(t => t.subjectId === sub.id && t.status !== 'Completed').length;
-                    const completedCount = taskCount - pendingCount;
+                grid.innerHTML = categories.map(cat => {
+                    const catTasks = tasks.filter(t => String(t.categoryId || t.subjectId) === String(cat.id));
+                    const pendingCount = catTasks.filter(t => t.status !== 'Completed').length;
+                    const completedCount = catTasks.length - pendingCount;
 
                     return `
                         <div class="card subject-card">
                             <div class="subject-card-header">
                                 <span class="subject-icon-badge app-icon icon-subjects" aria-hidden="true"></span>
                                 <div class="subject-title-block">
-                                    <h3 class="card-title-wrap">${sub.name}</h3>
-                                    <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted);">${sub.teacher || 'Teacher Unspecified'}</div>
+                                    <h3 class="card-title-wrap">${cat.name}</h3>
+                                    <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted);">${cat.contact || cat.teacher || 'General Category'}</div>
                                 </div>
-                                <span class="badge ${pendingCount > 0 ? 'badge-due-soon' : 'badge-completed'}">
-                                    ${pendingCount} Pending
-                                </span>
+                                <span class="badge ${pendingCount > 0 ? 'badge-due-soon' : 'badge-completed'}">${pendingCount} Pending</span>
                             </div>
 
                             <div class="soft-info-box">
                                 <div class="subject-schedule-head">
                                     <span class="meta-icon app-icon icon-schedule" aria-hidden="true"></span>
-                                    <strong>Schedule / Notes</strong>
+                                    <strong>Notes / Default Schedule</strong>
                                 </div>
-                                <div class="subject-schedule-text">${sub.schedule ? sub.schedule.replace(/\n/g, '<br>') : 'No schedule added.'}</div>
+                                <div class="subject-schedule-text">${cat.schedule ? cat.schedule.replace(/\n/g, '<br>') : 'No notes added.'}</div>
                             </div>
 
                             <div class="subject-count-row">
-                                <span><strong>${taskCount}</strong> total</span>
+                                <span><strong>${catTasks.length}</strong> total</span>
                                 <span><strong>${pendingCount}</strong> pending</span>
                                 <span><strong>${completedCount}</strong> done</span>
                             </div>
 
                             <div class="subject-card-footer">
-                                <a href="tasks.html" class="subject-view-link">View requirements</a>
+                                <a href="tasks.html" class="subject-view-link">View tasks</a>
                                 <div class="action-row">
-                                    <button class="btn btn-secondary subject-action-btn" onclick="editSubject('${sub.id}')"><span class="app-icon icon-edit" aria-hidden="true"></span> Edit</button>
-                                    <button class="btn btn-danger subject-action-btn" onclick="deleteSubject('${sub.id}')"><span class="app-icon icon-delete" aria-hidden="true"></span> Delete</button>
+                                    <button type="button" class="btn btn-secondary subject-action-btn" onclick="editSubject('${cat.id}')"><span class="app-icon icon-edit" aria-hidden="true"></span> Edit</button>
+                                    <button type="button" class="btn btn-danger subject-action-btn" onclick="deleteSubject('${cat.id}')"><span class="app-icon icon-delete" aria-hidden="true"></span> Delete</button>
                                 </div>
                             </div>
                         </div>
@@ -283,55 +481,215 @@
                 }).join('');
             }
 
-            openModalBtn.addEventListener('click', () => {
-                subjectForm.reset();
-                subjectIdInput.value = '';
-                document.getElementById('subjectModalTitle').textContent = 'Add New Subject';
-                modal.classList.remove('hidden');
-            });
+            function renderProjects() {
+                const projects = Storage.getProjects();
+                const categories = Storage.getSubjects();
+                const tasks = Storage.getTasks();
+                const grid = document.getElementById('projectsGrid');
+                document.getElementById('badgeProjects').textContent = projects.length;
 
-            const hideModal = () => modal.classList.add('hidden');
-            closeModalBtn.addEventListener('click', hideModal);
-            cancelModalBtn.addEventListener('click', hideModal);
-
-            subjectForm.addEventListener('submit', (e) => {
-                e.preventDefault();
-                const id = subjectIdInput.value;
-                const name = subjectNameInput.value.trim();
-                const teacher = teacherNameInput.value.trim();
-                const schedule = subjectScheduleInput.value.trim();
-
-                if (id) {
-                    Storage.updateSubject(id, { name, teacher, schedule });
-                } else {
-                    Storage.saveSubject({ name, teacher, schedule });
+                if (projects.length === 0) {
+                    grid.innerHTML = `
+                        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                            <h3>No Projects Yet</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">Group related tasks together under a project (e.g., Website Launch or Personal Event).</p>
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('openPrimaryAddBtn').click()">Create First Project</button>
+                        </div>
+                    `;
+                    return;
                 }
 
-                hideModal();
-                renderSubjects();
+                grid.innerHTML = projects.map(proj => {
+                    const cat = categories.find(c => String(c.id) === String(proj.categoryId));
+                    const projTasks = tasks.filter(t => String(t.projectId) === String(proj.id));
+                    const done = projTasks.filter(t => t.status === 'Completed').length;
+                    return `
+                        <div class="card subject-card">
+                            <div class="subject-card-header">
+                                <span class="subject-icon-badge" aria-hidden="true">📁</span>
+                                <div class="subject-title-block">
+                                    <h3 class="card-title-wrap">${proj.name}</h3>
+                                    <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted);">${cat ? cat.name : 'General'}</div>
+                                </div>
+                                <span class="badge ${proj.status === 'Completed' ? 'badge-completed' : 'badge-due-soon'}">${proj.status || 'Active'}</span>
+                            </div>
+                            <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0 0 12px 0;">${proj.description || 'No description provided.'}</p>
+                            <div class="subject-count-row">
+                                <span><strong>${projTasks.length}</strong> tasks</span>
+                                <span><strong>${done}</strong> completed</span>
+                            </div>
+                            <div class="subject-card-footer">
+                                <a href="task-form.html" class="subject-view-link">+ Add task to project</a>
+                                <div class="action-row">
+                                    <button type="button" class="btn btn-secondary subject-action-btn" onclick="editProject('${proj.id}')"><span class="app-icon icon-edit" aria-hidden="true"></span> Edit</button>
+                                    <button type="button" class="btn btn-danger subject-action-btn" onclick="deleteProjectItem('${proj.id}')"><span class="app-icon icon-delete" aria-hidden="true"></span> Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            function renderSchedules() {
+                const schedules = Storage.getSchedules();
+                const categories = Storage.getSubjects();
+                const grid = document.getElementById('schedulesGrid');
+                document.getElementById('badgeSchedules').textContent = schedules.length;
+
+                if (schedules.length === 0) {
+                    grid.innerHTML = `
+                        <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                            <h3>No Schedules Added Yet</h3>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">Add work shifts, appointments, meetings, classes, or daily routines.</p>
+                            <button type="button" class="btn btn-primary" onclick="document.getElementById('openPrimaryAddBtn').click()">Add First Schedule</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                grid.innerHTML = schedules.map(item => {
+                    const cat = categories.find(c => String(c.id) === String(item.categoryId));
+                    const timeStr = item.startTime ? (item.endTime ? `${item.startTime} – ${item.endTime}` : item.startTime) : 'All day';
+                    return `
+                        <div class="card">
+                            <div class="balanced-card-row" style="margin-bottom: 8px;">
+                                <span class="badge badge-normal">${cat ? cat.name : 'Schedule'}</span>
+                                <span class="badge badge-due-soon">${item.recurringDays || item.date || 'Flexible'}</span>
+                            </div>
+                            <h3 class="card-title-wrap" style="margin: 0 0 6px 0;">${item.title}</h3>
+                            <div style="font-size: 0.86rem; color: var(--text-muted); margin-bottom: 10px;">
+                                ⏰ <strong>${timeStr}</strong>${item.location ? ` &bull; 📍 ${item.location}` : ''}
+                            </div>
+                            ${item.notes ? `<p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">${item.notes}</p>` : ''}
+                            <div class="action-row" style="justify-content: flex-end; border-top: 1px solid var(--border-color); padding-top: 12px;">
+                                <button type="button" class="btn btn-secondary subject-action-btn" onclick="editSchedule('${item.id}')"><span class="app-icon icon-edit" aria-hidden="true"></span> Edit</button>
+                                <button type="button" class="btn btn-danger subject-action-btn" onclick="deleteScheduleItem('${item.id}')"><span class="app-icon icon-delete" aria-hidden="true"></span> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Form submissions
+            subjectForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('subjectId').value;
+                const payload = {
+                    name: document.getElementById('subjectName').value.trim(),
+                    contact: document.getElementById('teacherName').value.trim(),
+                    schedule: document.getElementById('subjectSchedule').value.trim()
+                };
+                if (id) Storage.updateSubject(id, payload);
+                else Storage.saveSubject(payload);
+                hideSubjectModal();
+                renderAll();
+                if (typeof showFeedbackToast === 'function') showFeedbackToast('Category saved.', 'success');
             });
 
+            projectForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('projectId').value;
+                const payload = {
+                    name: document.getElementById('projectName').value.trim(),
+                    categoryId: document.getElementById('projectCategoryId').value || null,
+                    status: document.getElementById('projectStatus').value,
+                    description: document.getElementById('projectDescription').value.trim()
+                };
+                if (id) Storage.updateProject(id, payload);
+                else Storage.saveProject(payload);
+                hideProjectModal();
+                renderAll();
+                if (typeof showFeedbackToast === 'function') showFeedbackToast('Project saved.', 'success');
+            });
+
+            scheduleForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('scheduleId').value;
+                const payload = {
+                    title: document.getElementById('scheduleTitle').value.trim(),
+                    date: document.getElementById('scheduleDate').value,
+                    startTime: document.getElementById('scheduleStartTime').value,
+                    endTime: document.getElementById('scheduleEndTime').value,
+                    categoryId: document.getElementById('scheduleCategoryId').value || null,
+                    location: document.getElementById('scheduleLocation').value.trim(),
+                    recurringDays: document.getElementById('scheduleRecurring').value.trim(),
+                    notes: document.getElementById('scheduleNotes').value.trim()
+                };
+                if (id) Storage.updateSchedule(id, payload);
+                else Storage.saveSchedule(payload);
+                hideScheduleModal();
+                renderAll();
+                if (typeof showFeedbackToast === 'function') showFeedbackToast('Schedule saved.', 'success');
+            });
+
+            // Global action handlers
             window.editSubject = (id) => {
                 const sub = Storage.getSubjects().find(s => String(s.id) === String(id));
                 if (!sub) return;
-
-                subjectIdInput.value   = sub.id;
-                subjectNameInput.value = sub.name || sub.subjectName || '';
-                teacherNameInput.value = sub.teacher || sub.teacherName || '';
-                subjectScheduleInput.value = sub.schedule || sub.notes || '';
-
-                document.getElementById('subjectModalTitle').textContent = 'Edit Subject';
-                modal.classList.remove('hidden');
+                document.getElementById('subjectId').value = sub.id;
+                document.getElementById('subjectName').value = sub.name;
+                document.getElementById('teacherName').value = sub.contact || sub.teacher || '';
+                document.getElementById('subjectSchedule').value = sub.schedule || '';
+                document.getElementById('subjectModalTitle').textContent = 'Edit Category';
+                subjectModal.classList.remove('hidden');
             };
 
             window.deleteSubject = (id) => {
-                if (confirm('Are you sure you want to delete this subject?\n\nRequirements linked to it will remain but will no longer be grouped under this subject.')) {
+                const tasks = Storage.getTasks().filter(t => String(t.categoryId || t.subjectId) === String(id));
+                const msg = tasks.length > 0
+                    ? `Delete this category? Its ${tasks.length} task(s) will become uncategorized (General).`
+                    : 'Are you sure you want to delete this category?';
+                if (confirm(msg)) {
                     Storage.deleteSubject(id);
-                    renderSubjects();
+                    renderAll();
                 }
             };
 
-            renderSubjects();
+            window.editProject = (id) => {
+                populateCategorySelects();
+                const proj = Storage.getProjects().find(p => String(p.id) === String(id));
+                if (!proj) return;
+                document.getElementById('projectId').value = proj.id;
+                document.getElementById('projectName').value = proj.name;
+                document.getElementById('projectCategoryId').value = proj.categoryId || '';
+                document.getElementById('projectStatus').value = proj.status || 'Active';
+                document.getElementById('projectDescription').value = proj.description || '';
+                document.getElementById('projectModalTitle').textContent = 'Edit Project';
+                projectModal.classList.remove('hidden');
+            };
+
+            window.deleteProjectItem = (id) => {
+                if (confirm('Are you sure you want to delete this project? Tasks inside it will remain in your task list.')) {
+                    Storage.deleteProject(id);
+                    renderAll();
+                }
+            };
+
+            window.editSchedule = (id) => {
+                populateCategorySelects();
+                const item = Storage.getSchedules().find(s => String(s.id) === String(id));
+                if (!item) return;
+                document.getElementById('scheduleId').value = item.id;
+                document.getElementById('scheduleTitle').value = item.title;
+                document.getElementById('scheduleDate').value = item.date || '';
+                document.getElementById('scheduleStartTime').value = item.startTime || '09:00';
+                document.getElementById('scheduleEndTime').value = item.endTime || '';
+                document.getElementById('scheduleCategoryId').value = item.categoryId || '';
+                document.getElementById('scheduleLocation').value = item.location || '';
+                document.getElementById('scheduleRecurring').value = item.recurringDays || '';
+                document.getElementById('scheduleNotes').value = item.notes || '';
+                document.getElementById('scheduleModalTitle').textContent = 'Edit Schedule / Event';
+                scheduleModal.classList.remove('hidden');
+            };
+
+            window.deleteScheduleItem = (id) => {
+                if (confirm('Delete this scheduled activity?')) {
+                    Storage.deleteSchedule(id);
+                    renderAll();
+                }
+            };
+
+            renderAll();
         });
     </script>
 </body>

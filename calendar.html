@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Academic Calendar - Deadline Buddy</title>
+    <title>Calendar - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -419,7 +419,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -430,11 +430,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -442,19 +442,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -465,12 +465,12 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-calendar" aria-hidden="true"></span>Academic Calendar</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Visual monthly schedule of all Grade 12 assignments and exams</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-calendar" aria-hidden="true"></span>Calendar</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Monthly overview of your tasks, deadlines, and scheduled events</p>
                 </div>
 
                 <a href="task-form.html" class="btn btn-primary calendar-top-add">
-                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Requirement
+                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Task
                 </a>
 
                 <div class="notification-wrapper">
@@ -625,7 +625,8 @@
             grid.innerHTML = '';
 
             const tasks = Storage.getTasks();
-            const todayStr = new Date().toISOString().split('T')[0];
+            const schedules = typeof Storage.getSchedules === 'function' ? Storage.getSchedules() : [];
+            const todayStr = toLocalDateKey(new Date());
 
             // Render Previous Month's Days
             for (let x = firstDayIndex; x > 0; x--) {
@@ -638,15 +639,27 @@
             // Render Current Month's Days
             for (let i = 1; i <= lastDate; i++) {
                 const cellDate = new Date(year, month, i);
-                const cellDateStr = cellDate.toISOString().split('T')[0];
+                const cellDateStr = toLocalDateKey(cellDate);
                 const isToday = cellDateStr === todayStr;
 
                 const dayTasks = tasks.filter(t => {
-                    const tDate = new Date(t.dueDate).toISOString().split('T')[0];
+                    const tDate = toLocalDateKey(Deadline.parseTaskDueDateTime(t.dueDate, t.dueTime));
                     return tDate === cellDateStr;
                 });
 
-                const cell = createDayCell(i, false, isToday, dayTasks, cellDateStr);
+                const daySchedules = schedules.filter(s => s.date === cellDateStr).map(s => ({
+                    id: s.id,
+                    title: s.title,
+                    type: 'Appointment',
+                    dueDate: `${s.date}T${s.startTime || '09:00'}:00`,
+                    status: 'Scheduled',
+                    isSchedule: true,
+                    location: s.location
+                }));
+
+                const combinedItems = [...dayTasks, ...daySchedules];
+
+                const cell = createDayCell(i, false, isToday, combinedItems, cellDateStr);
                 cell.style.animationDelay = `${grid.children.length * 12}ms`;
                 grid.appendChild(cell);
             }
@@ -685,12 +698,14 @@
             if (!isOtherMonth && tasks.length > 0) {
                 tasks.slice(0, 3).forEach(t => {
                     const pill = document.createElement('a');
-                    pill.href = `task-details.html?id=${t.id}`;
+                    pill.href = t.isSchedule ? 'subjects.html?tab=schedules' : `task-details.html?id=${t.id}`;
                     pill.className = 'cal-task-pill';
                     pill.addEventListener('click', e => e.stopPropagation());
 
-                    const urgency = Deadline.getUrgencyState(t.dueDate);
-                    if (t.status === 'Completed') {
+                    const urgency = Deadline.getUrgencyState(t.dueDate, t.dueTime, t.status);
+                    if (t.isSchedule) {
+                        pill.style.background = '#3da9fc';
+                    } else if (t.status === 'Completed') {
                         pill.style.background = 'var(--success)';
                     } else if (urgency.status === 'Overdue') {
                         pill.style.background = 'var(--danger)';
@@ -700,8 +715,8 @@
                         pill.style.background = 'var(--primary)';
                     }
 
-                    const taskType = t.type || t.taskType || 'Requirement';
-                    const fullLabel = `${formatRequirementCategory(taskType)}: ${t.title}`;
+                    const taskType = t.type || t.taskType || 'Personal';
+                    const fullLabel = `${formatTaskType(taskType)}: ${t.title}`;
                     pill.textContent = fullLabel;
                     pill.title = fullLabel;
                     pill.dataset.fullTitle = fullLabel;
@@ -733,7 +748,21 @@
             title.textContent = `Deadlines on ${new Date(dateStr).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}`;
 
             list.innerHTML = tasks.map(t => {
-                const urgency = Deadline.getUrgencyState(t.dueDate);
+                if (t.isSchedule) {
+                    return `
+                        <div style="padding: 12px; background: rgba(61,169,252,0.06); border-radius: 8px; border-left: 4px solid #3da9fc;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                                <strong>${t.title}</strong>
+                                <span class="badge badge-normal">Schedule</span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
+                                ⏰ ${new Date(t.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${t.location ? ` &bull; 📍 ${t.location}` : ''}
+                            </div>
+                            <a href="subjects.html?tab=schedules" class="btn btn-secondary" style="font-size: 0.78rem; padding: 4px 10px;">Manage Schedules</a>
+                        </div>
+                    `;
+                }
+                const urgency = Deadline.getUrgencyState(t.dueDate, t.dueTime, t.status);
                 return `
                     <div style="padding: 12px; background: rgba(0,0,0,0.02); border-radius: 8px; border-left: 4px solid ${urgency.status === 'Overdue' ? 'var(--danger)' : 'var(--primary)'};">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
@@ -741,9 +770,9 @@
                             <span class="badge ${urgency.badgeClass}">${urgency.label}</span>
                         </div>
                         <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px;">
-                            Category: ${formatRequirementCategory(t.type || t.taskType || 'Requirement')} &bull; Due: ${new Date(t.dueDate).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            Type: ${formatTaskType(t.type || t.taskType || 'Personal')} &bull; Due: ${Deadline.formatDeadline(t.dueDate, t.dueTime)}
                         </div>
-                        <a href="task-details.html?id=${t.id}" class="btn btn-secondary" style="font-size: 0.78rem; padding: 4px 10px;">View Requirement Details</a>
+                        <a href="task-details.html?id=${t.id}" class="btn btn-secondary" style="font-size: 0.78rem; padding: 4px 10px;">View Task Details</a>
                     </div>
                 `;
             }).join('');

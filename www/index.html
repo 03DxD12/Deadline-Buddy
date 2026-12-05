@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
     <title>Welcome - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -659,7 +659,7 @@
             </div>
             <div class="art-brand-text">
                 <h2>Deadline Buddy</h2>
-                <p>Olinsterg College Inc.</p>
+                <p>Personal Task &amp; Schedule Manager</p>
             </div>
         </div>
 
@@ -668,12 +668,12 @@
             <img class="art-mascot-img" src="images/deadline-buddy-logo.svg" alt="Deadline Buddy mascot">
         </div>
 
-        <!-- Bottom Tagline & School Badge -->
+        <!-- Bottom Tagline & Universal Badge -->
         <div class="art-footer">
-            <h3 class="art-footer-tagline">Academic Task & Deadline Tracker</h3>
-            <p class="art-footer-desc">Never miss a submission. Built for Grade 11 & Grade 12 students to stay organized and stress-free.</p>
+            <h3 class="art-footer-tagline">Your Personal Task, Schedule &amp; Deadline Manager</h3>
+            <p class="art-footer-desc">Stay on top of daily tasks, projects, appointments, and reminders—online or offline.</p>
             <div class="art-school-pill">
-                🎓 Grade 11 & 12 • ASSH Academic Track
+                ✨ Personal • Work • Study • Business
             </div>
         </div>
     </div>
@@ -686,8 +686,8 @@
             <button type="button" class="auth-tab-link" id="signupTab">Sign Up</button>
         </nav>
 
-        <h3 class="auth-greeting-heading" id="authGreetingHeading">Welcome, Student! 👋</h3>
-        <p class="auth-greeting-sub" id="authGreetingSub">Sign in or create your student account to get started.</p>
+        <h3 class="auth-greeting-heading" id="authGreetingHeading">Welcome! 👋</h3>
+        <p class="auth-greeting-sub" id="authGreetingSub">Sign in or create your account to manage your tasks and schedules.</p>
 
         <div class="auth-message" id="authMessage"></div>
 
@@ -723,14 +723,14 @@
         <!-- Sign Up Form -->
         <form id="signupForm" class="auth-panel hidden">
             <div class="form-group">
-                <label for="signupName">Student Full Name *</label>
-                <input type="text" id="signupName" class="pill-control" placeholder="Enter full name" required>
+                <label for="signupName">Full Name *</label>
+                <input type="text" id="signupName" class="pill-control" placeholder="Enter your name" required>
             </div>
 
             <div class="grid grid-2" style="gap: 12px;">
                 <div class="form-group">
                     <label for="signupUsername">Username *</label>
-                    <input type="text" id="signupUsername" class="pill-control" placeholder="Enter username" required>
+                    <input type="text" id="signupUsername" class="pill-control" placeholder="Choose a username" required>
                 </div>
                 <div class="form-group">
                     <label for="signupPassword">Password *</label>
@@ -741,25 +741,14 @@
                 </div>
             </div>
 
-            <div class="grid grid-2" style="gap: 12px; margin-bottom: 6px;">
-                <div class="form-group">
-                    <label for="signupGrade">Grade Level *</label>
-                    <select id="signupGrade" class="pill-control" required>
-                        <option value="Grade 11">Grade 11</option>
-                        <option value="Grade 12" selected>Grade 12</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="signupStrand">Strand / Track *</label>
-                    <select id="signupStrand" class="pill-control" required>
-                        <option value="ASSH (Arts, Social Sciences & Humanities)" selected>ASSH (Arts, Social Sciences & Humanities)</option>
-                        <option value="STEM (Science, Tech, Engineering & Math)">STEM (Science, Tech, Engineering & Math)</option>
-                        <option value="ABM (Accountancy, Business & Management)">ABM (Accountancy, Business & Management)</option>
-                        <option value="HUMSS (Humanities & Social Sciences)">HUMSS (Humanities & Social Sciences)</option>
-                        <option value="GAS (General Academic Strand)">GAS (General Academic Strand)</option>
-                        <option value="TVL (Technical-Vocational-Livelihood)">TVL (Technical-Vocational-Livelihood)</option>
-                    </select>
-                </div>
+            <div class="form-group" style="margin-bottom: 10px;">
+                <label for="signupRole">Workspace Focus (Optional)</label>
+                <select id="signupRole" class="pill-control">
+                    <option value="Personal Workspace" selected>Personal &amp; Daily Life</option>
+                    <option value="Work & Office">Work &amp; Office</option>
+                    <option value="Freelance & Business">Freelance &amp; Business</option>
+                    <option value="Study & Research">Study &amp; Learning</option>
+                </select>
             </div>
 
             <button type="submit" class="btn-pill-submit">
@@ -870,11 +859,11 @@
             const greetingSub = document.getElementById('authGreetingSub');
             if (greetingHeading && greetingSub) {
                 if (isLogin) {
-                    greetingHeading.textContent = 'Welcome Back, Student! 👋';
-                    greetingSub.textContent = 'Sign in to access your deadlines and academic tasks.';
+                    greetingHeading.textContent = 'Welcome Back! 👋';
+                    greetingSub.textContent = 'Sign in to access your tasks, schedules, and deadlines.';
                 } else if (isSignup) {
-                    greetingHeading.textContent = 'Welcome, Student! 👋';
-                    greetingSub.textContent = 'Create your student account to get started.';
+                    greetingHeading.textContent = 'Get Started! 👋';
+                    greetingSub.textContent = 'Create your personal account in seconds.';
                 } else if (isForgot) {
                     greetingHeading.textContent = 'Reset Password 🔑';
                     greetingSub.textContent = 'Verify your username and registered full name to set a new password.';
@@ -894,9 +883,8 @@
             Storage.saveUser({
                 name: account.name,
                 username: account.username,
-                gradeLevel: account.gradeLevel,
-                strand: account.strand,
-                school: account.school || 'Olinsterg College Inc.',
+                role: account.role || 'Personal Workspace',
+                organization: account.organization || '',
                 avatarDataUrl: account.avatarDataUrl || ''
             });
             window.location.href = 'dashboard.html';
@@ -1000,8 +988,7 @@
             const name = document.getElementById('signupName').value.trim();
             const username = document.getElementById('signupUsername').value.trim();
             const password = document.getElementById('signupPassword').value;
-            const gradeLevel = document.getElementById('signupGrade').value;
-            const strand = document.getElementById('signupStrand').value;
+            const role = document.getElementById('signupRole') ? document.getElementById('signupRole').value : 'Personal Workspace';
             const submitBtn = signupForm.querySelector('button[type="submit"]');
             const origText = submitBtn ? submitBtn.textContent : '';
 
@@ -1014,7 +1001,7 @@
 
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.textContent = navigator.onLine ? 'Creating student account...' : 'Saving account offline...';
+                submitBtn.textContent = navigator.onLine ? 'Creating account...' : 'Saving account offline...';
             }
 
             try {
@@ -1022,9 +1009,7 @@
                     name,
                     username,
                     password,
-                    gradeLevel,
-                    strand,
-                    school: 'Olinsterg College Inc.'
+                    role
                 });
 
                 Storage.saveSavedLogin({ username, password });

@@ -140,7 +140,7 @@ const LocalNotificationService = (function() {
 
         const now = Date.now();
         const ids = getNotificationIds(task.id);
-        const taskTitle = task.title || 'Academic Requirement';
+        const taskTitle = task.title || 'Task Reminder';
         const notificationsToSchedule = [];
 
         // Check user preferences if saved

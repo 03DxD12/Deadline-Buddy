@@ -5,9 +5,20 @@
 
 applySavedTheme();
 
-const RequirementCategoryIcons = {
-    Assignment: '📝',
+const TaskTypeIcons = {
+    Personal: '🏠',
+    Work: '💼',
+    Study: '📚',
+    Business: '📈',
+    Meeting: '🤝',
+    Appointment: '📅',
+    Finance: '💳',
+    Health: '❤️',
     Project: '📊',
+    Errand: '🛒',
+    Reminder: '⏰',
+    // Legacy aliases preserved for existing saved tasks
+    Assignment: '📝',
     Quiz: '🧠',
     Exam: '💯',
     Activity: '🎯',
@@ -17,17 +28,23 @@ const RequirementCategoryIcons = {
     Presentation: '🗣️',
     'Written Work': '✍️',
     Other: '✨',
+    Task: '📋',
     Requirement: '📋'
 };
 
-function getRequirementCategoryIcon(type) {
-    return RequirementCategoryIcons[type] || RequirementCategoryIcons.Requirement;
+function getTaskTypeIcon(type) {
+    return TaskTypeIcons[type] || TaskTypeIcons.Task;
 }
 
-function formatRequirementCategory(type) {
-    const label = type || 'Requirement';
-    return `${getRequirementCategoryIcon(label)} ${label === 'Research' ? 'Research Requirement' : label}`;
+function formatTaskType(type) {
+    const label = type || 'Task';
+    return `${getTaskTypeIcon(label)} ${label}`;
 }
+
+// Backward-compatible aliases
+const RequirementCategoryIcons = TaskTypeIcons;
+function getRequirementCategoryIcon(type) { return getTaskTypeIcon(type); }
+function formatRequirementCategory(type) { return formatTaskType(type); }
 
 document.addEventListener('DOMContentLoaded', function () {
     applySavedTheme();
@@ -36,17 +53,38 @@ document.addEventListener('DOMContentLoaded', function () {
     setInterval(updateLiveTimers, 30000);
 });
 
-function applySavedTheme() {
-    let theme = 'pink';
-    if (typeof Storage !== 'undefined' && typeof Storage.getTheme === 'function') {
-        theme = Storage.getTheme();
-    } else {
-        theme = localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink';
+function applySavedTheme(overrideTheme) {
+    let theme = overrideTheme;
+    if (!theme) {
+        if (typeof Storage !== 'undefined' && typeof Storage.getTheme === 'function') {
+            theme = Storage.getTheme();
+        } else {
+            theme = localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue';
+        }
     }
+    theme = theme === 'pink' ? 'pink' : 'blue';
 
+    document.documentElement.classList.add('theme-switching');
     document.documentElement.setAttribute('data-theme', theme);
     if (document.body) document.body.setAttribute('data-theme', theme);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+        metaTheme.setAttribute('content', theme === 'pink' ? '#ff8ba7' : '#3da9fc');
+    }
+
+    if (typeof requestAnimationFrame === 'function') {
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                document.documentElement.classList.remove('theme-switching');
+            });
+        });
+    } else {
+        document.documentElement.classList.remove('theme-switching');
+    }
 }
+
+window.applySavedTheme = applySavedTheme;
 
 function initCommonUI() {
     // Top bar info & User display elements
@@ -57,15 +95,18 @@ function initCommonUI() {
         const sidebarTrack = document.getElementById('sidebarTrack');
         const sidebarAvatar = document.getElementById('sidebarAvatar');
 
-        if (sidebarName) sidebarName.innerText = user.name || 'Student';
-        if (sidebarTrack) sidebarTrack.innerText = `${user.gradeLevel || 'Grade 12'} - ${user.strand || 'ASSH'}`;
+        const displayName = user.name || user.fullName || 'User';
+        const displayRole = user.role || user.workspaceLabel || 'Personal Workspace';
+
+        if (sidebarName) sidebarName.innerText = displayName;
+        if (sidebarTrack) sidebarTrack.innerText = displayRole;
         if (sidebarAvatar) renderAvatar(sidebarAvatar, user);
 
         const userNameEls = document.querySelectorAll('.user-name-display');
-        userNameEls.forEach(el => el.innerText = user.name || 'Student');
+        userNameEls.forEach(el => el.innerText = displayName);
 
         const userMetaEls = document.querySelectorAll('.user-meta-display');
-        userMetaEls.forEach(el => el.innerText = `${user.gradeLevel || 'Grade 12'} - ${user.strand || 'ASSH'}`);
+        userMetaEls.forEach(el => el.innerText = displayRole);
 
         const avatarEls = document.querySelectorAll('.avatar-display');
         avatarEls.forEach(el => {
@@ -183,8 +224,8 @@ function setupOfflineStatus() {
         }
 
         banner.classList.remove('hidden');
-        banner.innerHTML = '<strong>Offline Mode</strong><span>Your saved requirements, calendar, and deadlines are still available.</span>';
-        if (showToast) showFeedbackToast('Offline Mode: your saved requirements are still available.', 'info');
+        banner.innerHTML = '<strong>Offline Mode</strong><span>Your saved tasks, schedules, and deadlines are still available.</span>';
+        if (showToast) showFeedbackToast('Offline Mode: your saved tasks are still available.', 'info');
     };
 
     updateStatus(false);

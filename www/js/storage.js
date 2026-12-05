@@ -9,6 +9,8 @@ const STORAGE_KEYS = {
     SAVED_LOGIN: 'deadlinebuddy_saved_login',
     THEME: 'deadlinebuddy_theme',
     SUBJECTS: 'deadlinebuddy_subjects',
+    PROJECTS: 'deadlinebuddy_projects',
+    SCHEDULES: 'deadlinebuddy_schedules',
     TASKS: 'deadlinebuddy_tasks',
     NOTIFICATIONS: 'deadlinebuddy_notifications'
 };
@@ -81,26 +83,43 @@ const AppDB = {
 
 window.AppDB = AppDB;
 
-// Seed initial Grade 12 ASSH demo data if storage is empty
+// Seed universal personal/work/study demo data only if storage is empty
 function initStorage() {
     if (!localStorage.getItem(STORAGE_KEYS.USER)) {
         const defaultUser = {
-            fullName: 'Andrea Santos',
-            email: 'andrea@olinsterg.edu.ph',
-            gradeLevel: 'Grade 12',
-            section: 'ASSH',
-            track: 'Academic Track'
+            name: 'Alex Rivera',
+            username: 'alex',
+            role: 'Personal Workspace',
+            organization: ''
         };
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(defaultUser));
     }
 
     if (!localStorage.getItem(STORAGE_KEYS.SUBJECTS)) {
-        const defaultSubjects = [
-            { id: 1, subjectName: 'Creative Writing', teacherName: 'Mrs. Santos', notes: 'MWF 9:00 AM - Room 204' },
-            { id: 2, subjectName: 'Practical Research 2', teacherName: 'Mr. Ramos', notes: 'TTH 1:00 PM - Lab 3' },
-            { id: 3, subjectName: 'General Mathematics', teacherName: 'Ms. Reyes', notes: 'MWF 11:00 AM' }
+        const defaultCategories = [
+            { id: 1, name: 'Personal', subjectName: 'Personal', contact: '', schedule: '', color: '#ff8ba7' },
+            { id: 2, name: 'Work', subjectName: 'Work', contact: '', schedule: 'Mon–Fri 9:00 AM - 5:00 PM', color: '#3da9fc' },
+            { id: 3, name: 'Study', subjectName: 'Study', contact: '', schedule: '', color: '#8b5cf6' },
+            { id: 4, name: 'Business', subjectName: 'Business', contact: '', schedule: '', color: '#10b981' },
+            { id: 5, name: 'Finance', subjectName: 'Finance', contact: '', schedule: '', color: '#f59e0b' }
         ];
-        localStorage.setItem(STORAGE_KEYS.SUBJECTS, JSON.stringify(defaultSubjects));
+        localStorage.setItem(STORAGE_KEYS.SUBJECTS, JSON.stringify(defaultCategories));
+    }
+
+    if (!localStorage.getItem(STORAGE_KEYS.PROJECTS)) {
+        const defaultProjects = [
+            { id: 201, name: 'Website Redesign', categoryId: 2, description: 'Launch updated portfolio and client portal', status: 'Active' },
+            { id: 202, name: 'Monthly Home & Bills', categoryId: 1, description: 'Recurring personal errands and bill payments', status: 'Active' }
+        ];
+        localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(defaultProjects));
+    }
+
+    if (!localStorage.getItem(STORAGE_KEYS.SCHEDULES)) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const defaultSchedules = [
+            { id: 301, title: 'Weekly Planning & Review', date: todayStr, startTime: '09:00', endTime: '09:45', categoryId: 1, location: 'Desk / Home', notes: 'Review upcoming tasks and priorities for the week', recurringDays: 'Mon' }
+        ];
+        localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(defaultSchedules));
     }
 
     if (!localStorage.getItem(STORAGE_KEYS.TASKS)) {
@@ -114,37 +133,42 @@ function initStorage() {
             {
                 id: 101,
                 subjectId: 2,
-                title: 'Research Chapter 2 Draft',
-                description: 'Complete Chapter 2 draft detailing related literature, conceptual framework, and methodology.',
-                taskType: 'Research',
+                categoryId: 2,
+                projectId: 201,
+                title: 'Prepare Weekly Progress Report',
+                description: 'Summarize completed milestones, pending action items, and next week priorities.',
+                taskType: 'Work',
+                type: 'Work',
                 priority: 'High',
                 status: 'In Progress',
                 dueDate: tomorrow.toISOString().split('T')[0],
-                dueTime: '23:59',
-                notes: 'Submit printed copy to Mr. Ramos',
+                dueTime: '17:00',
+                notes: 'Share summary before end of day',
                 createdAt: new Date().toISOString(),
                 subtasks: [
-                    { id: 1, title: 'Find 5 local related studies', isCompleted: true },
-                    { id: 2, title: 'Write conceptual framework', isCompleted: true },
-                    { id: 3, title: 'Draft methodology chapter', isCompleted: false },
-                    { id: 4, title: 'Review APA citations', isCompleted: false }
+                    { id: 1, title: 'Gather completed milestone notes', isCompleted: true },
+                    { id: 2, title: 'Update timeline dates', isCompleted: false },
+                    { id: 3, title: 'Send final PDF', isCompleted: false }
                 ]
             },
             {
                 id: 102,
-                subjectId: 1,
-                title: 'Reflection Paper on Modern Poetry',
-                description: 'Write a 500-word reflection essay analyzing contemporary Philippine poetry.',
-                taskType: 'Reflection Paper',
+                subjectId: 5,
+                categoryId: 5,
+                projectId: 202,
+                title: 'Pay Monthly Internet & Utility Bills',
+                description: 'Review monthly statements and settle payments before the due date.',
+                taskType: 'Finance',
+                type: 'Finance',
                 priority: 'Medium',
                 status: 'Pending',
                 dueDate: inThreeDays.toISOString().split('T')[0],
-                dueTime: '17:00',
-                notes: 'Submit via PDF output',
+                dueTime: '18:00',
+                notes: 'Save payment confirmation screenshot',
                 createdAt: new Date().toISOString(),
                 subtasks: [
-                    { id: 1, title: 'Select 2 poems for analysis', isCompleted: true },
-                    { id: 2, title: 'Write draft essay', isCompleted: false }
+                    { id: 1, title: 'Check billing amount', isCompleted: true },
+                    { id: 2, title: 'Complete online payment', isCompleted: false }
                 ]
             }
         ];
@@ -299,13 +323,13 @@ async function supabaseFindUser(username) {
 
 async function supabaseRegisterUser(accountData) {
     const clean = (accountData.username || '').trim().toLowerCase();
-    // 1. Try secure RPC first
+    // 1. Try secure RPC first (keep universal defaults compatible with existing remote columns)
     const rpcRes = await supabaseFetch('rpc/register_student', 'POST', {
         p_username: clean,
         p_password: accountData.password || '',
         p_name: (accountData.name || '').trim(),
-        p_grade: accountData.gradeLevel || 'Grade 12',
-        p_section: accountData.strand || 'ASSH'
+        p_grade: accountData.role || 'Personal',
+        p_section: accountData.organization || 'General'
     });
     if (rpcRes && rpcRes.success && rpcRes.data) {
         if (rpcRes.data.error) {
@@ -319,8 +343,8 @@ async function supabaseRegisterUser(accountData) {
         username: clean,
         password: accountData.password || '',
         name: (accountData.name || '').trim(),
-        grade: accountData.gradeLevel || 'Grade 12',
-        section: accountData.strand || 'ASSH'
+        grade: accountData.role || 'Personal',
+        section: accountData.organization || 'General'
     };
     const res = await supabaseFetch('users', 'POST', payload, {
         'Prefer': 'return=representation'
@@ -398,9 +422,8 @@ async function supabaseLogin(username, password) {
             name: userData.name || username,
             username: userData.username || clean,
             password: pwd,
-            gradeLevel: userData.grade || userData.gradeLevel || 'Grade 12',
-            strand: userData.section || userData.strand || 'ASSH',
-            school: 'Olinsterg College Inc.',
+            role: userData.role || userData.grade || 'Personal Workspace',
+            organization: userData.organization || (userData.section && userData.section !== 'General' ? userData.section : ''),
             createdAt: userData.created_at || userData.createdAt || new Date().toISOString()
         };
         const accounts = getAccounts();
@@ -528,7 +551,7 @@ async function supabaseResetPassword(username, name, newPassword) {
         if (remoteUser) {
             const regName = (remoteUser.name || '').trim().toLowerCase();
             if (cleanName && regName && regName !== cleanName) {
-                return { success: false, error: 'The student name does not match the registered account.' };
+                return { success: false, error: 'The full name does not match the registered account.' };
             }
             await supabaseFetch(`users?username=eq.${encodeURIComponent(clean)}`, 'PATCH', {
                 password: newPassword
@@ -545,7 +568,7 @@ async function supabaseResetPassword(username, name, newPassword) {
     }
     const registeredName = (localAcc.name || '').trim().toLowerCase();
     if (cleanName && registeredName && registeredName !== cleanName) {
-        return { success: false, error: 'The student name does not match the registered account.' };
+        return { success: false, error: 'The full name does not match the registered account.' };
     }
     updateAccount(clean, { password: newPassword });
     return { success: true };
@@ -561,9 +584,8 @@ function createAccount(accountData) {
         name: (accountData.name || '').trim(),
         username,
         password: accountData.password || '',
-        gradeLevel: accountData.gradeLevel || 'Grade 12',
-        strand: accountData.strand || 'ASSH (Arts, Social Sciences & Humanities)',
-        school: accountData.school || 'Olinsterg College Inc.',
+        role: (accountData.role || '').trim() || 'Personal Workspace',
+        organization: (accountData.organization || '').trim(),
         createdAt: new Date().toISOString()
     };
 
@@ -601,11 +623,11 @@ function clearSavedLogin() {
 
 function getTheme() {
     const theme = localStorage.getItem(STORAGE_KEYS.THEME);
-    return theme === 'blue' ? 'blue' : 'pink';
+    return theme === 'pink' ? 'pink' : 'blue';
 }
 
 function saveTheme(theme) {
-    localStorage.setItem(STORAGE_KEYS.THEME, theme === 'blue' ? 'blue' : 'pink');
+    localStorage.setItem(STORAGE_KEYS.THEME, theme === 'pink' ? 'pink' : 'blue');
 }
 
 // Subject Operations
@@ -653,13 +675,39 @@ function updateSubject(id, subData) {
 
 function deleteSubject(id) {
     const tasks = getTasks();
-    const attachedTasks = tasks.filter(t => t.subjectId === parseInt(id));
+    const attachedTasks = tasks.filter(t => String(t.subjectId || t.categoryId) === String(id));
     if (attachedTasks.length > 0) {
-        throw new Error(`Cannot delete subject. It has ${attachedTasks.length} active requirement(s). Delete tasks first.`);
+        throw new Error(`Cannot delete category. It has ${attachedTasks.length} active task(s). Delete or reassign tasks first.`);
     }
 
-    const subjects = getSubjects().filter(s => s.id !== parseInt(id));
+    const subjects = getSubjects().filter(s => String(s.id) !== String(id));
     saveSubjects(subjects);
+}
+
+// Project Operations
+function getProjects() {
+    initStorage();
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.PROJECTS)) || [];
+}
+
+function saveProjects(projects) {
+    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+    if (typeof supabasePushCurrentData === 'function') {
+        supabasePushCurrentData();
+    }
+}
+
+// Schedule Operations
+function getSchedules() {
+    initStorage();
+    return JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHEDULES)) || [];
+}
+
+function saveSchedules(schedules) {
+    localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(schedules));
+    if (typeof supabasePushCurrentData === 'function') {
+        supabasePushCurrentData();
+    }
 }
 
 // Task Operations
@@ -722,7 +770,9 @@ function getTaskById(id) {
 
 function saveTaskForm(taskData) {
     const tasks = getTasks();
-    const parsedSubjectId = parseInt(taskData.subjectId);
+    const rawCat = taskData.categoryId !== undefined ? taskData.categoryId : taskData.subjectId;
+    const parsedSubjectId = rawCat ? parseInt(rawCat, 10) : null;
+    const parsedProjectId = taskData.projectId ? parseInt(taskData.projectId, 10) : null;
 
     if (taskData.id) {
         // Edit existing
@@ -732,10 +782,13 @@ function saveTaskForm(taskData) {
             const wasCompleted = tasks[index].status === 'Completed';
             tasks[index] = {
                 ...tasks[index],
-                subjectId: parsedSubjectId,
+                subjectId: Number.isNaN(parsedSubjectId) ? null : parsedSubjectId,
+                categoryId: Number.isNaN(parsedSubjectId) ? null : parsedSubjectId,
+                projectId: Number.isNaN(parsedProjectId) ? null : parsedProjectId,
                 title: taskData.title.trim(),
                 description: taskData.description ? taskData.description.trim() : '',
-                taskType: taskData.taskType || 'Assignment',
+                taskType: taskData.taskType || 'Personal',
+                type: taskData.taskType || taskData.type || 'Personal',
                 priority: taskData.priority || 'Medium',
                 status: nextStatus,
                 completedAt: nextStatus === 'Completed' ? (wasCompleted && tasks[index].completedAt ? tasks[index].completedAt : new Date().toISOString()) : null,
@@ -757,10 +810,13 @@ function saveTaskForm(taskData) {
         // Create new
         const newTask = {
             id: Date.now(),
-            subjectId: parsedSubjectId,
+            subjectId: Number.isNaN(parsedSubjectId) ? null : parsedSubjectId,
+            categoryId: Number.isNaN(parsedSubjectId) ? null : parsedSubjectId,
+            projectId: Number.isNaN(parsedProjectId) ? null : parsedProjectId,
             title: taskData.title.trim(),
             description: taskData.description ? taskData.description.trim() : '',
-            taskType: taskData.taskType || 'Assignment',
+            taskType: taskData.taskType || 'Personal',
+            type: taskData.taskType || taskData.type || 'Personal',
             priority: taskData.priority || 'Medium',
             status: taskData.status || 'Pending',
             completedAt: taskData.status === 'Completed' ? new Date().toISOString() : null,
@@ -867,6 +923,9 @@ function exportBackupJSON() {
         accounts: getAccounts(),
         theme: getTheme(),
         subjects: getSubjects(),
+        categories: getSubjects(),
+        projects: getProjects(),
+        schedules: getSchedules(),
         tasks: getTasks(),
         notifications: getNotifications(),
         exportedAt: new Date().toISOString()
@@ -897,7 +956,9 @@ function importBackupJSON(jsonStr) {
         if (data.user) saveUser(data.user);
         if (data.accounts) saveAccounts(data.accounts);
         if (data.theme) saveTheme(data.theme);
-        if (data.subjects) saveSubjects(data.subjects);
+        if (data.categories || data.subjects) saveSubjects(data.categories || data.subjects);
+        if (data.projects) saveProjects(data.projects);
+        if (data.schedules) saveSchedules(data.schedules);
         if (data.tasks) saveTasks(data.tasks);
         if (data.notifications) saveNotifications(data.notifications);
         if (typeof showFeedbackToast === 'function') {
@@ -916,6 +977,8 @@ function importBackupJSON(jsonStr) {
 function seedDemoData() {
     localStorage.removeItem(STORAGE_KEYS.USER);
     localStorage.removeItem(STORAGE_KEYS.SUBJECTS);
+    localStorage.removeItem(STORAGE_KEYS.PROJECTS);
+    localStorage.removeItem(STORAGE_KEYS.SCHEDULES);
     localStorage.removeItem(STORAGE_KEYS.TASKS);
     localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
     initStorage();
@@ -959,29 +1022,42 @@ const Storage = {
     getTheme()         { return getTheme(); },
     saveTheme(t)       { return saveTheme(t); },
 
-    // -- Subjects -------------------------------------------------------------
-    // Internal storage uses { subjectName, teacherName, notes }.
-    // The UI uses { name, teacher, schedule } - bridge both directions.
-    getSubjects() {
+    // -- Categories (backward-compatible with legacy Subjects) ----------------
+    getCategories() {
         return getSubjects().map(s => ({
-            id:       s.id,
-            name:     s.subjectName || s.name || '',
-            teacher:  s.teacherName  || s.teacher  || '',
-            schedule: s.notes        || s.schedule  || '',
-            // keep originals too so other code still works
-            subjectName: s.subjectName || s.name || '',
-            teacherName: s.teacherName  || s.teacher  || '',
-            notes:       s.notes        || s.schedule  || ''
+            id:          s.id,
+            name:        s.name || s.subjectName || '',
+            contact:     s.contact || s.teacherName || s.teacher || '',
+            schedule:    s.schedule || s.notes || '',
+            color:       s.color || '#ff8ba7',
+            // legacy aliases
+            subjectName: s.name || s.subjectName || '',
+            teacherName: s.contact || s.teacherName || s.teacher || '',
+            notes:       s.schedule || s.notes || ''
         }));
+    },
+    saveCategory(data)        { return this.saveSubject(data); },
+    updateCategory(id, data)  { return this.updateSubject(id, data); },
+    deleteCategory(id)        { return this.deleteSubject(id); },
+
+    getSubjects() {
+        return this.getCategories();
     },
 
     saveSubject(data) {
         const subjects = getSubjects();
+        const name = (data.name || data.subjectName || '').trim();
+        const contact = (data.contact || data.teacher || data.teacherName || '').trim();
+        const schedule = (data.schedule || data.notes || '').trim();
         const newSub = {
             id:          Date.now(),
-            subjectName: (data.name || data.subjectName || '').trim(),
-            teacherName: (data.teacher || data.teacherName || '').trim(),
-            notes:       (data.schedule || data.notes || '').trim()
+            name,
+            contact,
+            schedule,
+            color:       data.color || '#ff8ba7',
+            subjectName: name,
+            teacherName: contact,
+            notes:       schedule
         };
         subjects.push(newSub);
         saveSubjects(subjects);
@@ -992,20 +1068,107 @@ const Storage = {
         const subjects = getSubjects();
         const idx = subjects.findIndex(s => String(s.id) === String(id));
         if (idx !== -1) {
+            const name = (data.name || data.subjectName || '').trim();
+            const contact = (data.contact || data.teacher || data.teacherName || '').trim();
+            const schedule = (data.schedule || data.notes || '').trim();
             subjects[idx] = {
                 ...subjects[idx],
-                subjectName: (data.name || data.subjectName || '').trim(),
-                teacherName: (data.teacher || data.teacherName || '').trim(),
-                notes:       (data.schedule || data.notes || '').trim()
+                name,
+                contact,
+                schedule,
+                color:       data.color || subjects[idx].color || '#ff8ba7',
+                subjectName: name,
+                teacherName: contact,
+                notes:       schedule
             };
             saveSubjects(subjects);
         }
     },
 
     deleteSubject(id) {
-        // Remove subject; tasks that referenced it become subjectless
         const subjects = getSubjects().filter(s => String(s.id) !== String(id));
         saveSubjects(subjects);
+    },
+
+    // -- Projects -------------------------------------------------------------
+    getProjects() {
+        return getProjects();
+    },
+    saveProject(data) {
+        const projects = getProjects();
+        const proj = {
+            id:          Date.now(),
+            name:        (data.name || '').trim(),
+            categoryId:  data.categoryId ? parseInt(data.categoryId, 10) : null,
+            description: (data.description || '').trim(),
+            status:      data.status || 'Active',
+            createdAt:   new Date().toISOString()
+        };
+        projects.push(proj);
+        saveProjects(projects);
+        return proj;
+    },
+    updateProject(id, data) {
+        const projects = getProjects();
+        const idx = projects.findIndex(p => String(p.id) === String(id));
+        if (idx !== -1) {
+            projects[idx] = {
+                ...projects[idx],
+                name:        data.name !== undefined ? data.name.trim() : projects[idx].name,
+                categoryId:  data.categoryId !== undefined ? (data.categoryId ? parseInt(data.categoryId, 10) : null) : projects[idx].categoryId,
+                description: data.description !== undefined ? data.description.trim() : projects[idx].description,
+                status:      data.status || projects[idx].status
+            };
+            saveProjects(projects);
+        }
+    },
+    deleteProject(id) {
+        const projects = getProjects().filter(p => String(p.id) !== String(id));
+        saveProjects(projects);
+    },
+
+    // -- Schedules ------------------------------------------------------------
+    getSchedules() {
+        return getSchedules();
+    },
+    saveSchedule(data) {
+        const schedules = getSchedules();
+        const item = {
+            id:            Date.now(),
+            title:         (data.title || '').trim(),
+            date:          data.date || '',
+            startTime:     data.startTime || '09:00',
+            endTime:       data.endTime || '',
+            categoryId:    data.categoryId ? parseInt(data.categoryId, 10) : null,
+            location:      (data.location || '').trim(),
+            notes:         (data.notes || '').trim(),
+            recurringDays: (data.recurringDays || '').trim()
+        };
+        schedules.push(item);
+        saveSchedules(schedules);
+        return item;
+    },
+    updateSchedule(id, data) {
+        const schedules = getSchedules();
+        const idx = schedules.findIndex(s => String(s.id) === String(id));
+        if (idx !== -1) {
+            schedules[idx] = {
+                ...schedules[idx],
+                title:         data.title !== undefined ? data.title.trim() : schedules[idx].title,
+                date:          data.date !== undefined ? data.date : schedules[idx].date,
+                startTime:     data.startTime !== undefined ? data.startTime : schedules[idx].startTime,
+                endTime:       data.endTime !== undefined ? data.endTime : schedules[idx].endTime,
+                categoryId:    data.categoryId !== undefined ? (data.categoryId ? parseInt(data.categoryId, 10) : null) : schedules[idx].categoryId,
+                location:      data.location !== undefined ? data.location.trim() : schedules[idx].location,
+                notes:         data.notes !== undefined ? data.notes.trim() : schedules[idx].notes,
+                recurringDays: data.recurringDays !== undefined ? data.recurringDays.trim() : schedules[idx].recurringDays
+            };
+            saveSchedules(schedules);
+        }
+    },
+    deleteSchedule(id) {
+        const schedules = getSchedules().filter(s => String(s.id) !== String(id));
+        saveSchedules(schedules);
     },
 
     // -- Tasks ----------------------------------------------------------------
@@ -1021,12 +1184,18 @@ const Storage = {
         const dueTimeMins = String(dueDateObj.getMinutes()).padStart(2, '0');
         const dueTimeStr  = `${dueTimeHrs}:${dueTimeMins}`;          // HH:MM
 
+        const rawCat = data.categoryId !== undefined ? data.categoryId : data.subjectId;
+        const catId = rawCat ? parseInt(rawCat, 10) : null;
+        const projId = data.projectId ? parseInt(data.projectId, 10) : null;
+
         const newTask = {
             id:              Date.now(),
             userId:          'default',
-            subjectId:       data.subjectId ? parseInt(data.subjectId) : null,
+            subjectId:       Number.isNaN(catId) ? null : catId,
+            categoryId:      Number.isNaN(catId) ? null : catId,
+            projectId:       Number.isNaN(projId) ? null : projId,
             title:           (data.title || '').trim(),
-            type:            data.type || data.taskType || 'Assignment',
+            type:            data.type || data.taskType || 'Personal',
             description:     (data.description || '').trim(),
             priority:        data.priority || 'Medium',
             status:          data.status || 'Pending',
@@ -1072,10 +1241,16 @@ const Storage = {
                 }
             }
 
+            const rawCat = data.categoryId !== undefined ? data.categoryId : data.subjectId;
+            const nextCatId = rawCat !== undefined ? (rawCat ? parseInt(rawCat, 10) : null) : tasks[idx].subjectId;
+            const nextProjId = data.projectId !== undefined ? (data.projectId ? parseInt(data.projectId, 10) : null) : (tasks[idx].projectId || null);
+
             tasks[idx] = {
                 ...tasks[idx],
                 userId:          tasks[idx].userId || 'default',
-                subjectId:       data.subjectId ? parseInt(data.subjectId) : tasks[idx].subjectId,
+                subjectId:       Number.isNaN(nextCatId) ? null : nextCatId,
+                categoryId:      Number.isNaN(nextCatId) ? null : nextCatId,
+                projectId:       Number.isNaN(nextProjId) ? null : nextProjId,
                 title:           data.title !== undefined ? (data.title || '').trim() : tasks[idx].title,
                 type:            data.type || data.taskType || tasks[idx].type,
                 description:     data.description !== undefined ? (data.description || '').trim() : tasks[idx].description,

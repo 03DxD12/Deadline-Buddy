@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
     <title>Dashboard - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-heading); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-heading); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,12 +78,12 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; font-weight: 800; color: var(--text-heading); margin: 0;"><span class="title-with-icon"><span class="app-icon icon-dashboard" aria-hidden="true"></span>Academic Dashboard</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Welcome back! Here is your Grade 12 assignment overview.</p>
+                    <h1 style="font-size: 1.3rem; font-weight: 800; color: var(--text-heading); margin: 0;"><span class="title-with-icon"><span class="app-icon icon-dashboard" aria-hidden="true"></span>Personal Dashboard</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Welcome back! Stay on top of your tasks, schedules, and deadlines.</p>
                 </div>
 
                 <a href="task-form.html" class="btn btn-primary" style="font-size: 0.85rem;">
-                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Requirement
+                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Task
                 </a>
 
                 <div class="notification-wrapper">
@@ -106,41 +106,51 @@
             <!-- Main Container -->
             <div class="container">
                 <!-- Stat Metric Cards -->
-                <div class="grid grid-4" style="margin-bottom: 24px;">
+                <div class="grid grid-4" style="margin-bottom: 18px;">
                     <div class="card" style="border-top: 4px solid var(--primary);">
-                        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Requirements</div>
-                        <div style="font-size: 2rem; font-weight: 800; color: var(--text-heading); margin-top: 4px;" id="statTotal">0</div>
+                        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Total Tasks</div>
+                        <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: var(--text-heading); margin-top: 4px;" id="statTotal">0</div>
                     </div>
 
                     <div class="card" style="border-top: 4px solid var(--urgency-today-bg);">
                         <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Due Today</div>
-                        <div style="font-size: 2rem; font-weight: 800; color: var(--text-heading); margin-top: 4px;" id="statDueToday">0</div>
+                        <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: var(--text-heading); margin-top: 4px;" id="statDueToday">0</div>
                     </div>
 
                     <div class="card" style="border-top: 4px solid var(--urgency-overdue-bg);">
                         <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Overdue</div>
-                        <div style="font-size: 2rem; font-weight: 800; color: var(--urgency-overdue-bg); margin-top: 4px;" id="statOverdue">0</div>
+                        <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: var(--urgency-overdue-bg); margin-top: 4px;" id="statOverdue">0</div>
                     </div>
 
                     <div class="card" style="border-top: 4px solid var(--urgency-completed-bg);">
                         <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Completed</div>
-                        <div style="font-size: 2rem; font-weight: 800; color: var(--urgency-completed-text); margin-top: 4px;" id="statCompleted">0</div>
+                        <div class="stat-value" style="font-size: 2rem; font-weight: 800; color: var(--urgency-completed-text); margin-top: 4px;" id="statCompleted">0</div>
                     </div>
+                </div>
+
+                <!-- Quick Actions Bar -->
+                <div class="filter-tab-bar" aria-label="Quick Actions" style="margin-bottom: 22px;">
+                    <a href="task-form.html" class="filter-tab-pill"><span class="app-icon icon-plus" aria-hidden="true"></span> Add Task</a>
+                    <a href="subjects.html?tab=categories" class="filter-tab-pill">Manage Categories</a>
+                    <a href="subjects.html?tab=projects" class="filter-tab-pill">Projects</a>
+                    <a href="subjects.html?tab=schedules" class="filter-tab-pill">Add Schedule</a>
+                    <a href="calendar.html" class="filter-tab-pill">View Calendar</a>
+                    <a href="reminders.html" class="filter-tab-pill">Reminders</a>
                 </div>
 
                 <!-- Priority Focus Banner -->
                 <div class="card" style="background: var(--bg-card); border-left: 6px solid var(--primary); margin-bottom: 28px;" id="focusCard">
                     <div style="font-size: 0.78rem; font-weight: 800; color: var(--primary-hover); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">
-                        <span class="label-with-icon"><span class="app-icon icon-focus" aria-hidden="true"></span>PRIORITY REQUIREMENT FOCUS</span>
+                        <span class="label-with-icon"><span class="app-icon icon-focus" aria-hidden="true"></span>PRIORITY FOCUS</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
                         <div>
-                            <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--text-heading);" id="focusTitle">No Urgent Requirements</h2>
-                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;" id="focusSubject">Great job! All your assignments are currently on schedule.</div>
+                            <h2 style="margin: 0; font-size: 1.35rem; font-weight: 800; color: var(--text-heading);" id="focusTitle">No Urgent Tasks</h2>
+                            <div style="font-size: 0.9rem; color: var(--text-muted); margin-top: 4px;" id="focusSubject">Great job! All your tasks are currently on schedule.</div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <span class="badge badge-urgent" id="focusTimerBadge" data-due-date="">Calculated</span>
-                            <a href="tasks.html" class="btn btn-primary" id="focusBtn">View Requirement</a>
+                            <a href="tasks.html" class="btn btn-primary" id="focusBtn">View Task</a>
                         </div>
                     </div>
                 </div>
@@ -151,7 +161,7 @@
                         <div class="today-panel-header">
                             <div>
                                 <span class="today-eyebrow">Today</span>
-                                <h2 id="todayClassesTitle"><span class="title-with-icon"><span class="app-icon icon-subjects" aria-hidden="true"></span>Today's Classes</span></h2>
+                                <h2 id="todayClassesTitle"><span class="title-with-icon"><span class="app-icon icon-subjects" aria-hidden="true"></span>Today's Schedule</span></h2>
                             </div>
                             <span class="today-date-chip" id="todayClassesDate">Today</span>
                         </div>
@@ -174,10 +184,10 @@
                     </section>
                 </div>
 
-                <!-- Upcoming Requirements Section -->
+                <!-- Upcoming Tasks Section -->
                 <div class="section-heading-row">
-                    <h2><span class="title-with-icon"><span class="app-icon icon-pin" aria-hidden="true"></span>Upcoming Academic Tasks</span></h2>
-                    <a href="tasks.html">View All Requirements &rarr;</a>
+                    <h2><span class="title-with-icon"><span class="app-icon icon-pin" aria-hidden="true"></span>Upcoming Tasks</span></h2>
+                    <a href="tasks.html">View All Tasks &rarr;</a>
                 </div>
 
                 <!-- Task Cards Grid -->
@@ -274,15 +284,15 @@
 
                 document.getElementById('focusBtn').href = `task-details.html?id=${nextTask.id}`;
             } else {
-                document.getElementById('focusTitle').textContent = 'No Pending Requirements!';
-                document.getElementById('focusSubject').textContent = 'All your school tasks are complete or up to date.';
+                document.getElementById('focusTitle').textContent = 'No Pending Tasks!';
+                document.getElementById('focusSubject').textContent = 'All your tasks are complete or up to date.';
                 document.getElementById('focusTimerBadge').style.display = 'none';
                 document.getElementById('focusBtn').style.display = 'none';
             }
 
             renderTodayOverview(subjects, pending, todayStr);
 
-            // Upcoming Tasks Grid: future unfinished requirements only.
+            // Upcoming Tasks Grid: future unfinished tasks only.
             const upcomingGrid = document.getElementById('upcomingGrid');
             const displayTasks = sortedPending
                 .filter(t => Deadline.parseTaskDueDateTime(t.dueDate, t.dueTime) >= new Date())
@@ -293,15 +303,15 @@
                     <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 32px;">
                         <p style="font-size: 2rem; margin-bottom: 8px;"></p>
                         <h3 style="color: var(--text-heading);">You're all caught up!</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 16px;">No upcoming requirements right now.</p>
-                        <a href="task-form.html" class="btn btn-primary">Add New Requirement</a>
+                        <p style="color: var(--text-muted); margin-bottom: 16px;">No upcoming tasks right now.</p>
+                        <a href="task-form.html" class="btn btn-primary">Add New Task</a>
                     </div>
                 `;
                 return;
             }
 
             upcomingGrid.innerHTML = displayTasks.map(t => {
-                const sub = subjects.find(s => String(s.id) === String(t.subjectId));
+                const sub = subjects.find(s => String(s.id) === String(t.categoryId || t.subjectId));
                 const urgency = Deadline.getUrgencyState(t.dueDate, t.dueTime, t.status);
                 const subtasks = t.subtasks || [];
                 const doneSub = subtasks.filter(s => s.completed || s.isCompleted).length;
@@ -310,14 +320,14 @@
                     <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             <div class="balanced-card-row" style="margin-bottom: 8px;">
-                                <span class="badge badge-normal category-badge">${formatRequirementCategory(t.type || t.taskType || 'Requirement')}</span>
+                                <span class="badge badge-normal category-badge">${formatTaskType(t.type || t.taskType || 'Personal')}</span>
                                 <span class="badge ${urgency.badgeClass}" data-due-date="${t.dueDate}">${urgency.label}</span>
                             </div>
                             <h3 class="card-title-wrap" style="margin: 0 0 6px 0; font-size: 1.1rem; color: var(--text-heading);">
                                 <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${t.title}</a>
                             </h3>
                             <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                                <span class="subject-meta-emoji" aria-hidden="true">📚</span> <strong>${sub ? (sub.name || sub.subjectName) : 'General'}</strong>
+                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${sub ? (sub.name || sub.subjectName) : 'General'}</strong>
                             </div>
                             ${subtasks.length > 0 ? `
                                 <div style="font-size: 0.8rem; color: var(--text-muted); background: var(--bg-main); padding: 6px 10px; border-radius: 6px; margin-bottom: 12px;">
@@ -344,26 +354,44 @@
             const todayLabel = new Date().toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
             document.getElementById('todayClassesDate').textContent = todayLabel;
 
-            const todaysClasses = subjects
-                .filter(subject => scheduleMatchesToday(subject.schedule || subject.notes || ''))
-                .sort((a, b) => String(a.name || a.subjectName || '').localeCompare(String(b.name || b.subjectName || '')));
+            const savedSchedules = typeof Storage.getSchedules === 'function' ? Storage.getSchedules() : [];
+            const todaysSchedules = savedSchedules
+                .filter(item => item.date === todayStr || scheduleMatchesToday(item.recurringDays || ''))
+                .map(item => {
+                    const cat = subjects.find(s => String(s.id) === String(item.categoryId));
+                    return {
+                        title: item.title || 'Scheduled Activity',
+                        meta: [cat ? cat.name : '', item.location].filter(Boolean).join(' • ') || 'Personal Schedule',
+                        timeChip: item.startTime ? (item.endTime ? `${item.startTime} - ${item.endTime}` : item.startTime) : (item.recurringDays || 'Today')
+                    };
+                });
 
-            if (todaysClasses.length === 0) {
+            const legacyCategorySchedules = subjects
+                .filter(subject => scheduleMatchesToday(subject.schedule || subject.notes || ''))
+                .map(subject => ({
+                    title: subject.name || subject.subjectName || 'Scheduled Category',
+                    meta: subject.contact || subject.teacher || subject.teacherName || 'Category Schedule',
+                    timeChip: subject.schedule || subject.notes || 'Today'
+                }));
+
+            const allTodayScheduleItems = [...todaysSchedules, ...legacyCategorySchedules];
+
+            if (allTodayScheduleItems.length === 0) {
                 classesList.innerHTML = `
                     <div class="today-empty-state">
                         <span class="app-icon icon-calendar" aria-hidden="true"></span>
-                        <strong>No classes listed for today</strong>
-                        <span>Add schedules like MWF or TTH in Subjects to show today's classes here.</span>
+                        <strong>No activities scheduled for today</strong>
+                        <span>Add events, meetings, or routines in Schedules to see them here.</span>
                     </div>
                 `;
             } else {
-                classesList.innerHTML = todaysClasses.map(subject => `
+                classesList.innerHTML = allTodayScheduleItems.map(item => `
                     <article class="today-list-item">
                         <div class="today-item-main">
-                            <strong>${subject.name || subject.subjectName || 'Untitled Subject'}</strong>
-                            <span>${subject.teacher || subject.teacherName || 'No teacher saved'}</span>
+                            <strong>${item.title}</strong>
+                            <span>${item.meta}</span>
                         </div>
-                        <span class="today-time-chip">${subject.schedule || subject.notes || 'No schedule'}</span>
+                        <span class="today-time-chip">${item.timeChip}</span>
                     </article>
                 `).join('');
             }
@@ -377,17 +405,17 @@
                     <div class="today-empty-state">
                         <span class="app-icon icon-tasks" aria-hidden="true"></span>
                         <strong>No deadlines due today</strong>
-                        <span>Your saved requirements are clear for today.</span>
+                        <span>Your saved tasks are clear for today.</span>
                     </div>
                 `;
             } else {
                 deadlinesList.innerHTML = todaysDeadlines.map(task => {
-                    const subject = subjects.find(s => String(s.id) === String(task.subjectId));
+                    const subject = subjects.find(s => String(s.id) === String(task.categoryId || task.subjectId));
                     const urgency = Deadline.getUrgencyState(task.dueDate, task.dueTime, task.status);
                     return `
                         <a class="today-list-item today-deadline-item" href="task-details.html?id=${task.id}">
                             <div class="today-item-main">
-                                <strong>${task.title || 'Untitled Requirement'}</strong>
+                                <strong>${task.title || 'Untitled Task'}</strong>
                                 <span>${subject ? (subject.name || subject.subjectName) : 'General'} • ${Deadline.formatDeadline(task.dueDate, task.dueTime)}</span>
                             </div>
                             <span class="badge ${urgency.badgeClass}" data-due-date="${task.dueDate}">${urgency.label}</span>

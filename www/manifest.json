@@ -2,12 +2,12 @@
   "name": "Deadline Buddy",
   "short_name": "Deadline Buddy",
   "id": "deadline-buddy-app",
-  "description": "An offline-first student academic planner and deadline management system for Grade 11 and Grade 12 students.",
+  "description": "Your Personal Task, Schedule, and Deadline Manager — works offline on desktop, Android, and iOS.",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fffffe",
-  "theme_color": "#ff8ba7",
+  "theme_color": "#3da9fc",
   "orientation": "portrait-primary",
   "icons": [
     {

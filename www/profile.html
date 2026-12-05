@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Student Profile - Deadline Buddy</title>
+    <title>User Profile - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,8 +78,8 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-profile" aria-hidden="true"></span>Student Profile</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Manage your profile and keep a copy of your saved schoolwork</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-profile" aria-hidden="true"></span>User Profile</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Manage your profile, theme, notifications, and saved backups</p>
                 </div>
 
                 <div class="notification-wrapper">
@@ -102,55 +102,40 @@
             <!-- Container -->
             <div class="container" style="max-width: 900px;">
                 <div class="grid grid-2">
-                    <!-- Academic Profile Form -->
+                    <!-- User Profile Form -->
                     <div class="card">
                         <h3 style="margin-top: 0; font-size: 1.15rem; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
-                            <span class="title-with-icon"><span class="app-icon icon-profile" aria-hidden="true"></span>Academic Profile Information</span>
+                            <span class="title-with-icon"><span class="app-icon icon-profile" aria-hidden="true"></span>Profile Information</span>
                         </h3>
                         <form id="profileForm">
                             <div class="profile-photo-row">
-                                <div class="profile-photo-preview" id="profilePhotoPreview">S</div>
+                                <div class="profile-photo-preview" id="profilePhotoPreview">U</div>
                                 <div class="profile-photo-actions">
                                     <input type="file" id="profilePhotoInput" accept="image/*" style="display: none;">
                                     <button type="button" class="btn btn-secondary" id="uploadProfilePhotoBtn">Upload Profile Picture</button>
                                     <button type="button" class="btn btn-secondary" id="removeProfilePhotoBtn">Remove Picture</button>
-                                    <div class="profile-photo-note">Saved only in this browser, so it works even on GitHub Pages.</div>
+                                    <div class="profile-photo-note">Saved locally on this device so it works offline too.</div>
                                 </div>
                             </div>
 
                             <div class="form-group">
-                                <label for="studentName">Student Name *</label>
-                                <input type="text" id="studentName" class="form-control" placeholder="e.g., Juan Dela Cruz" required>
+                                <label for="studentName">Display Name *</label>
+                                <input type="text" id="studentName" class="form-control" placeholder="e.g., Alex Rivera" required>
                             </div>
 
                             <div class="form-group">
-                                <label for="gradeLevel">Grade Level</label>
-                                <select id="gradeLevel" class="form-control">
-                                    <option value="Grade 11">Grade 11</option>
-                                    <option value="Grade 12">Grade 12</option>
-                                </select>
+                                <label for="userRole">Workspace / Role (Optional)</label>
+                                <input type="text" id="userRole" class="form-control" placeholder="e.g., Personal Workspace, Work, Freelance, Study">
                             </div>
 
                             <div class="form-group">
-                                <label for="trackStrand">Strand / Track *</label>
-                                <select id="trackStrand" class="form-control" required>
-                                    <option value="ASSH (Arts, Social Sciences & Humanities)" selected>ASSH (Arts, Social Sciences & Humanities)</option>
-                                    <option value="STEM (Science, Tech, Engineering & Math)">STEM (Science, Tech, Engineering & Math)</option>
-                                    <option value="ABM (Accountancy, Business & Management)">ABM (Accountancy, Business & Management)</option>
-                                    <option value="HUMSS (Humanities & Social Sciences)">HUMSS (Humanities & Social Sciences)</option>
-                                    <option value="GAS (General Academic Strand)">GAS (General Academic Strand)</option>
-                                    <option value="TVL (Technical-Vocational-Livelihood)">TVL (Technical-Vocational-Livelihood)</option>
-                                </select>
+                                <label for="schoolName">Organization / Team (Optional)</label>
+                                <input type="text" id="schoolName" class="form-control" placeholder="e.g., Company, Team, or leave blank">
                             </div>
 
                             <div class="form-group">
-                                <label for="schoolName">School Name</label>
-                                <input type="text" id="schoolName" class="form-control" value="Olinsterg College Inc." required>
-                            </div>
-
-                            <div class="form-group">
-                                <label for="section">Section / Room</label>
-                                <input type="text" id="section" class="form-control" placeholder="e.g., 12-St. Augustine">
+                                <label for="section">Focus / Bio Note (Optional)</label>
+                                <input type="text" id="section" class="form-control" placeholder="e.g., Daily planning, projects, and reminders">
                             </div>
 
                             <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 12px;">Save Profile Updates</button>
@@ -375,9 +360,8 @@
             const removeProfilePhotoBtn = document.getElementById('removeProfilePhotoBtn');
 
             document.getElementById('studentName').value = user.name || '';
-            document.getElementById('gradeLevel').value = user.gradeLevel || 'Grade 12';
-            document.getElementById('trackStrand').value = user.strand || 'ASSH (Arts, Social Sciences & Humanities)';
-            document.getElementById('schoolName').value = user.school || 'Olinsterg College Inc.';
+            document.getElementById('userRole').value = user.role || user.workspaceLabel || 'Personal Workspace';
+            document.getElementById('schoolName').value = user.organization || '';
             document.getElementById('section').value = user.section || '';
 
             function renderProfilePhoto() {
@@ -473,8 +457,12 @@
 
             function renderThemeButtons() {
                 const selectedTheme = Storage.getTheme();
-                document.documentElement.setAttribute('data-theme', selectedTheme);
-                document.body.setAttribute('data-theme', selectedTheme);
+                if (typeof applySavedTheme === 'function') {
+                    applySavedTheme(selectedTheme);
+                } else {
+                    document.documentElement.setAttribute('data-theme', selectedTheme);
+                    document.body.setAttribute('data-theme', selectedTheme);
+                }
                 themeButtons.forEach(button => {
                     const isActive = button.dataset.themeChoice === selectedTheme;
                     button.classList.toggle('active', isActive);
@@ -484,7 +472,8 @@
 
             themeButtons.forEach(button => {
                 button.addEventListener('click', () => {
-                    Storage.saveTheme(button.dataset.themeChoice);
+                    const nextTheme = button.dataset.themeChoice === 'pink' ? 'pink' : 'blue';
+                    Storage.saveTheme(nextTheme);
                     renderThemeButtons();
                 });
             });
@@ -495,12 +484,11 @@
             document.getElementById('profileForm').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const name = document.getElementById('studentName').value.trim();
-                const gradeLevel = document.getElementById('gradeLevel').value;
-                const strand = document.getElementById('trackStrand').value;
-                const school = document.getElementById('schoolName').value.trim();
+                const role = document.getElementById('userRole').value.trim() || 'Personal Workspace';
+                const organization = document.getElementById('schoolName').value.trim();
                 const section = document.getElementById('section').value.trim();
 
-                const updatedUser = { ...user, name, gradeLevel, strand, school, section, avatarDataUrl };
+                const updatedUser = { ...user, name, role, organization, section, avatarDataUrl };
                 Storage.saveUser(updatedUser);
                 if (updatedUser.username) {
                     Storage.updateAccount(updatedUser.username, updatedUser);

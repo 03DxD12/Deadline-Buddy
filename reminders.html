@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -15,7 +15,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
     <title>Reminders & Push Alerts - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,8 +78,8 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-alerts" aria-hidden="true"></span>Reminders & Notifications</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Server-backed deadline alerts, study reminders, and background Web Push</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-alerts" aria-hidden="true"></span>Reminders &amp; Notifications</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Manage deadline alerts, focus sessions, and notification preferences</p>
                 </div>
 
                 <button class="btn btn-primary" id="sendQuickTestPushBtn" title="Send Real Web Push Test">
@@ -114,7 +114,7 @@
                     </button>
                     <button type="button" class="page-tab-btn" id="tabBtnStudy" role="tab" aria-selected="false" aria-controls="panelStudy">
                         <span class="app-icon icon-calendar" aria-hidden="true"></span>
-                        <span>Study Reminders</span>
+                        <span>Focus &amp; Activity Reminders</span>
                         <span class="page-tab-badge" id="tabBadgeStudy">0</span>
                     </button>
                     <button type="button" class="page-tab-btn" id="tabBtnHistory" role="tab" aria-selected="false" aria-controls="panelHistory">
@@ -375,20 +375,20 @@
     <div id="studySessionModal" class="modal-backdrop hidden" style="z-index: var(--z-modal, 50);">
         <div class="modal-card" style="max-width: 520px; padding: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                <h3 style="margin: 0; font-size: 1.2rem; color: var(--text-heading);">Schedule Study Session</h3>
+                <h3 style="margin: 0; font-size: 1.2rem; color: var(--text-heading);">Schedule Activity / Focus Session</h3>
                 <button type="button" class="icon-btn" id="closeStudyModalBtn" aria-label="Close dialog">✕</button>
             </div>
 
             <form id="studySessionForm">
                 <div class="form-group">
-                    <label for="studyTopic">Study Topic / Task *</label>
-                    <input type="text" id="studyTopic" class="form-control" placeholder="e.g., Review IPv4 Subnetting & Addressing" required>
+                    <label for="studyTopic">Session / Activity Title *</label>
+                    <input type="text" id="studyTopic" class="form-control" placeholder="e.g., Weekly review, Client follow-up, Exam prep" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="studySubject">Subject *</label>
-                    <select id="studySubject" class="form-control" required>
-                        <option value="">-- Choose Subject --</option>
+                    <label for="studySubject">Category (Optional)</label>
+                    <select id="studySubject" class="form-control">
+                        <option value="">General</option>
                     </select>
                 </div>
 
@@ -731,9 +731,9 @@
             const form = document.getElementById('studySessionForm');
             const subjectSelect = document.getElementById('studySubject');
 
-            // Populate subjects
+            // Populate categories
             const subjects = Storage.getSubjects();
-            subjectSelect.innerHTML = '<option value="">-- Choose Subject --</option>' +
+            subjectSelect.innerHTML = '<option value="">General</option>' +
                 subjects.map(s => `<option value="${s.id}" data-name="${s.name || s.subjectName}">${s.name || s.subjectName}</option>`).join('');
 
             // Set default date: today
@@ -749,8 +749,8 @@
                 const selOption = subjectSelect.options[subjectSelect.selectedIndex];
                 const sessionData = {
                     topic: document.getElementById('studyTopic').value.trim(),
-                    subjectId: subjectSelect.value,
-                    subjectName: selOption ? selOption.dataset.name : 'General Study',
+                    subjectId: subjectSelect.value || null,
+                    subjectName: selOption && selOption.value ? selOption.dataset.name : 'General',
                     date: document.getElementById('studyDate').value,
                     startTime: document.getElementById('studyStartTime').value,
                     endTime: document.getElementById('studyEndTime').value,
@@ -1106,7 +1106,7 @@
 
         window.quickCompleteTask = (taskId) => {
             Storage.updateTask(taskId, { status: 'Completed' });
-            if (typeof showFeedbackToast === 'function') showFeedbackToast('Requirement marked as completed.', 'success');
+            if (typeof showFeedbackToast === 'function') showFeedbackToast('Task marked as completed.', 'success');
             renderDeadlinesTab();
         };
 

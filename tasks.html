@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#ff8ba7">
+    <meta name="theme-color" content="#3da9fc">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,9 +13,9 @@
     <link rel="apple-touch-icon" sizes="192x192" href="images/icon-192.png">
     <link rel="apple-touch-icon" sizes="512x512" href="images/icon-512.png">
     <link rel="icon" type="image/png" sizes="192x192" href="images/icon-192.png">
-    <title>Tasks & Requirements - Deadline Buddy</title>
+    <title>Tasks - Deadline Buddy</title>
     <script>
-        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'blue' ? 'blue' : 'pink');
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('deadlinebuddy_theme') === 'pink' ? 'pink' : 'blue');
     </script>
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/fontawesome.min.css">
@@ -32,7 +32,7 @@
                 <div class="brand-icon"><img src="images/deadline-buddy-logo.svg" alt="Deadline Buddy logo"></div>
                 <div>
                     <div class="brand-title">Deadline Buddy</div>
-                    <div class="brand-sub">Olinsterg College Inc.</div>
+                    <div class="brand-sub">Personal Planner</div>
                 </div>
             </div>
             
@@ -43,11 +43,11 @@
                 </a>
                 <a href="tasks.html" class="nav-item active">
                     <span class="nav-icon app-icon icon-tasks" aria-hidden="true"></span>
-                    <span>Tasks & Requirements</span>
+                    <span>Tasks</span>
                 </a>
                 <a href="subjects.html" class="nav-item">
                     <span class="nav-icon app-icon icon-subjects" aria-hidden="true"></span>
-                    <span>Subjects</span>
+                    <span>Categories &amp; Projects</span>
                 </a>
                 <a href="calendar.html" class="nav-item">
                     <span class="nav-icon app-icon icon-calendar" aria-hidden="true"></span>
@@ -55,19 +55,19 @@
                 </a>
                 <a href="reminders.html" class="nav-item">
                     <span class="nav-icon app-icon icon-alerts" aria-hidden="true"></span>
-                    <span>Reminders & Alerts</span>
+                    <span>Reminders</span>
                 </a>
                 <a href="profile.html" class="nav-item">
                     <span class="nav-icon app-icon icon-profile" aria-hidden="true"></span>
-                    <span>Student Profile</span>
+                    <span>Profile</span>
                 </a>
             </nav>
 
             <div class="user-pill">
-                <div class="avatar" id="sidebarAvatar">G12</div>
+                <div class="avatar" id="sidebarAvatar">DB</div>
                 <div style="flex:1; overflow:hidden;">
-                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">Student</div>
-                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Grade 12 - ASSH</div>
+                    <div style="font-weight: 600; font-size: 0.88rem; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="sidebarName">User</div>
+                    <div style="font-size: 0.75rem; color: var(--text-muted);" id="sidebarTrack">Personal Workspace</div>
                 </div>
             </div>
         </aside>
@@ -78,12 +78,12 @@
             <header class="topbar">
                 <button class="mobile-toggle" id="menuToggle" aria-label="Toggle Navigation"><span class="app-icon icon-menu" aria-hidden="true"></span></button>
                 <div style="flex: 1;">
-                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>Academic Requirements</span></h1>
-                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Track, search, and manage your school deadlines in real-time</p>
+                    <h1 style="font-size: 1.3rem; margin: 0;"><span class="title-with-icon"><span class="app-icon icon-tasks" aria-hidden="true"></span>All Tasks</span></h1>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin: 0;">Track, search, and organize your personal, work, and study deadlines</p>
                 </div>
 
                 <a href="task-form.html" class="btn btn-primary">
-                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Requirement
+                    <span class="app-icon icon-plus" aria-hidden="true"></span> Add Task
                 </a>
 
                 <div class="notification-wrapper">
@@ -108,7 +108,7 @@
                 <!-- Status Filter Tabs (Jakob's Law & Hick's Law: Familiar Segmented Control) -->
                 <div class="filter-tab-bar" role="tablist" aria-label="Task Status Filters">
                     <button type="button" class="filter-tab-pill active-tab" id="tabAll" onclick="filterByTab('All')">
-                        <span>All Requirements</span>
+                        <span>All Tasks</span>
                         <span class="filter-tab-count" id="countAll">0</span>
                     </button>
                     <button type="button" class="filter-tab-pill" id="tabPending" onclick="filterByTab('Pending')">
@@ -133,25 +133,31 @@
                 <!-- Filters & Search Toolbar -->
                 <div style="display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; align-items: center;">
                     <div style="flex: 2; min-width: 220px;">
-                        <input type="text" id="searchInput" class="form-control" placeholder="Search task title, subject, or description...">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search task title, category, or notes...">
                     </div>
-                    <div style="flex: 1; min-width: 160px;">
+                    <div style="flex: 1; min-width: 150px;">
                         <select id="subjectFilter" class="form-control">
-                            <option value="All">All Subjects</option>
+                            <option value="All">All Categories</option>
                         </select>
                     </div>
-                    <div style="flex: 1; min-width: 160px;">
+                    <div style="flex: 1; min-width: 150px;">
+                        <select id="projectFilter" class="form-control">
+                            <option value="All">All Projects</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1; min-width: 150px;">
                         <select id="typeFilter" class="form-control">
-                            <option value="All">All Categories</option>
-                            <option value="Assignment">Assignment</option>
+                            <option value="All">All Types</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Business">Business</option>
+                            <option value="Finance">Finance</option>
+                            <option value="Appointment">Appointment</option>
+                            <option value="Meeting">Meeting</option>
+                            <option value="Health">Health</option>
+                            <option value="Errand">Errand</option>
                             <option value="Project">Project</option>
-                            <option value="Quiz">Quiz</option>
-                            <option value="Exam">Exam</option>
-                            <option value="Activity">Activity</option>
-                            <option value="Performance Task">Performance Task</option>
-                            <option value="Research">Research Requirement</option>
-                            <option value="Presentation">Presentation</option>
-                            <option value="Written Work">Written Work</option>
                             <option value="Other">Other</option>
                         </select>
                     </div>
@@ -202,12 +208,21 @@
         document.addEventListener('DOMContentLoaded', () => {
             const searchInput = document.getElementById('searchInput');
             const subjectFilter = document.getElementById('subjectFilter');
+            const projectFilter = document.getElementById('projectFilter');
             const typeFilter = document.getElementById('typeFilter');
 
-            // Populate subject filter options
+            // Populate category filter options
             const subjects = Storage.getSubjects();
-            subjectFilter.innerHTML = '<option value="All">All Subjects</option>' + 
+            subjectFilter.innerHTML = '<option value="All">All Categories</option>' + 
                 subjects.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+            // Populate project filter options
+            const projects = typeof Storage.getProjects === 'function' ? Storage.getProjects() : [];
+            if (projectFilter) {
+                projectFilter.innerHTML = '<option value="All">All Projects</option>' +
+                    projects.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+                projectFilter.addEventListener('change', renderTasks);
+            }
 
             searchInput.addEventListener('input', renderTasks);
             subjectFilter.addEventListener('change', renderTasks);
@@ -231,6 +246,7 @@
         function renderTasks() {
             const tasks = Storage.getTasks();
             const subjects = Storage.getSubjects();
+            const projects = typeof Storage.getProjects === 'function' ? Storage.getProjects() : [];
 
             // Counts
             document.getElementById('countAll').textContent = tasks.length;
@@ -248,6 +264,7 @@
             // Filter logic
             const searchVal = document.getElementById('searchInput').value.toLowerCase();
             const subjectVal = document.getElementById('subjectFilter').value;
+            const projectVal = document.getElementById('projectFilter') ? document.getElementById('projectFilter').value : 'All';
             const typeVal = document.getElementById('typeFilter').value;
 
             let filtered = tasks.filter(t => {
@@ -261,20 +278,25 @@
                     if (!['Overdue', 'Due Today', 'Urgent', 'Due Soon'].includes(state.status)) return false;
                 }
 
-                // Subject filter
-                if (subjectVal !== 'All' && String(t.subjectId) !== String(subjectVal)) return false;
-
                 // Category filter
+                if (subjectVal !== 'All' && String(t.categoryId || t.subjectId) !== String(subjectVal)) return false;
+
+                // Project filter
+                if (projectVal !== 'All' && String(t.projectId) !== String(projectVal)) return false;
+
+                // Type filter
                 if (typeVal !== 'All' && (t.type || t.taskType) !== typeVal) return false;
 
                 // Search query
-                const sub = subjects.find(s => String(s.id) === String(t.subjectId));
+                const sub = subjects.find(s => String(s.id) === String(t.categoryId || t.subjectId));
                 const subName = sub ? sub.name.toLowerCase() : '';
+                const proj = projects.find(p => String(p.id) === String(t.projectId));
+                const projName = proj ? proj.name.toLowerCase() : '';
                 const titleStr = (t.title || '').toLowerCase();
                 const descStr = (t.description || '').toLowerCase();
                 const typeStr = (t.type || t.taskType || '').toLowerCase();
 
-                return titleStr.includes(searchVal) || descStr.includes(searchVal) || subName.includes(searchVal) || typeStr.includes(searchVal);
+                return titleStr.includes(searchVal) || descStr.includes(searchVal) || subName.includes(searchVal) || projName.includes(searchVal) || typeStr.includes(searchVal);
             });
 
             // Sort by priority and due date
@@ -286,16 +308,17 @@
                 grid.innerHTML = `
                     <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
                         <div class="empty-state-icon app-icon icon-search" aria-hidden="true"></div>
-                        <h3>No Requirements Found</h3>
-                        <p style="color: var(--text-muted); margin-bottom: 20px;">Try adjusting your filters or search terms, or create a new requirement.</p>
-                        <a href="task-form.html" class="btn btn-primary">Add New Requirement</a>
+                        <h3>No Tasks Found</h3>
+                        <p style="color: var(--text-muted); margin-bottom: 20px;">Try adjusting your filters or search terms, or create a new task.</p>
+                        <a href="task-form.html" class="btn btn-primary">Add New Task</a>
                     </div>
                 `;
                 return;
             }
 
             grid.innerHTML = filtered.map(t => {
-                const sub = subjects.find(s => String(s.id) === String(t.subjectId));
+                const sub = subjects.find(s => String(s.id) === String(t.categoryId || t.subjectId));
+                const proj = projects.find(p => String(p.id) === String(t.projectId));
                 const urgency = Deadline.getUrgencyState(t.dueDate, t.dueTime, t.status);
                 const subtasks = t.subtasks || [];
                 const doneSub = subtasks.filter(s => s.completed || s.isCompleted).length;
@@ -304,7 +327,7 @@
                     <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
                         <div>
                             <div class="balanced-card-row" style="margin-bottom: 8px;">
-                                <span class="badge badge-normal category-badge" style="font-size: 0.75rem;">${formatRequirementCategory(t.type || t.taskType || 'Requirement')}</span>
+                                <span class="badge badge-normal category-badge" style="font-size: 0.75rem;">${formatTaskType(t.type || t.taskType || 'Personal')}</span>
                                 <span class="badge ${urgency.badgeClass}" data-due-date="${t.dueDate}">
                                     ${t.status === 'Completed' ? 'Completed' : urgency.label}
                                 </span>
@@ -314,7 +337,7 @@
                                 <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${t.title}</a>
                             </h3>
                             <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                                <span class="subject-meta-emoji" aria-hidden="true">📚</span> <strong>${sub ? sub.name : 'General'}</strong> &bull; Priority: <span style="font-weight: 600; color: ${t.priority === 'High' ? 'var(--danger)' : t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)'};">${t.priority}</span>
+                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${sub ? sub.name : 'General'}</strong>${proj ? ` &bull; 📁 <strong>${proj.name}</strong>` : ''} &bull; Priority: <span style="font-weight: 600; color: ${t.priority === 'High' ? 'var(--danger)' : t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)'};">${t.priority}</span>
                             </div>
 
                             ${t.description ? `<p class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">${t.description.length > 100 ? t.description.substring(0, 100) + '...' : t.description}</p>` : ''}
@@ -350,7 +373,7 @@
             const newStatus = task.status === 'Completed' ? 'Pending' : 'Completed';
             Storage.updateTask(id, { status: newStatus });
             if (typeof showFeedbackToast === 'function') {
-                showFeedbackToast(newStatus === 'Completed' ? 'Requirement marked as completed.' : 'Requirement reopened.', 'success');
+                showFeedbackToast(newStatus === 'Completed' ? 'Task marked as completed.' : 'Task reopened.', 'success');
             }
             renderTasks();
         };

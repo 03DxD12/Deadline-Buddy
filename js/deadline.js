@@ -158,13 +158,15 @@ function enrichTask(task, subjects) {
         return acc;
     }, {});
 
-    const subject = subMap[task.subjectId] || { subjectName: 'General' };
+    const subject = subMap[task.categoryId || task.subjectId] || { subjectName: 'General' };
     const dueDateTime = parseTaskDueDateTime(task.dueDate, task.dueTime);
     const state = getDeadlineState(task);
 
     return {
         ...task,
+        categoryName: subject.name || subject.subjectName || 'General',
         subjectName: subject.subjectName || subject.name || 'General',
+        contactName: subject.contact || subject.teacherName || subject.teacher || '',
         teacherName: subject.teacherName || subject.teacher || '',
         dueIsoString: dueDateTime.toISOString(),
         urgencyKey: state.urgencyKey,
