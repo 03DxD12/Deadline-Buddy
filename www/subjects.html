@@ -605,11 +605,21 @@
             scheduleForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const id = document.getElementById('scheduleId').value;
+                const startTime = document.getElementById('scheduleStartTime').value;
+                const endTime = document.getElementById('scheduleEndTime').value;
+                if (startTime && endTime && endTime < startTime) {
+                    if (typeof showFeedbackToast === 'function') {
+                        showFeedbackToast('End time cannot be earlier than start time.', 'warning');
+                    } else {
+                        alert('End time cannot be earlier than start time.');
+                    }
+                    return;
+                }
                 const payload = {
                     title: document.getElementById('scheduleTitle').value.trim(),
                     date: document.getElementById('scheduleDate').value,
-                    startTime: document.getElementById('scheduleStartTime').value,
-                    endTime: document.getElementById('scheduleEndTime').value,
+                    startTime,
+                    endTime,
                     categoryId: document.getElementById('scheduleCategoryId').value || null,
                     location: document.getElementById('scheduleLocation').value.trim(),
                     recurringDays: document.getElementById('scheduleRecurring').value.trim(),

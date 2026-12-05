@@ -16,6 +16,59 @@ const STORAGE_KEYS = {
 };
 
 const COMPLETED_TASK_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
+const SCHEMA_VERSION_KEY = 'deadlinebuddy_schema_version';
+const CURRENT_SCHEMA_VERSION = 2;
+
+function formatLocalDateKey(dateInput) {
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (Number.isNaN(d.getTime())) return '';
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function runStorageMigrations() {
+    try {
+        const storedVer = parseInt(localStorage.getItem(SCHEMA_VERSION_KEY) || '1', 10);
+        if (storedVer >= CURRENT_SCHEMA_VERSION) return;
+
+        // v1 -> v2: Preserve existing tasks & backfill categoryId from legacy subjectId
+        const rawTasks = localStorage.getItem(STORAGE_KEYS.TASKS);
+        if (rawTasks) {
+            const parsed = JSON.parse(rawTasks);
+            if (Array.isArray(parsed)) {
+                let changed = false;
+                const migrated = parsed.map(t => {
+                    if (!t || typeof t !== 'object') return t;
+                    if (t.subjectId && t.categoryId === undefined) {
+                        changed = true;
+                        return { ...t, categoryId: t.subjectId };
+                    }
+                    return t;
+                });
+                if (changed) {
+                    localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(migrated));
+                }
+            }
+        }
+
+        // v1 -> v2: Ensure user object has universal role fallback without deleting legacy fields
+        const rawUser = localStorage.getItem(STORAGE_KEYS.USER);
+        if (rawUser) {
+            const u = JSON.parse(rawUser);
+            if (u && typeof u === 'object' && !u.role) {
+                u.role = 'Personal Workspace';
+                if (!u.name && u.fullName) u.name = u.fullName;
+                localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(u));
+            }
+        }
+
+        localStorage.setItem(SCHEMA_VERSION_KEY, String(CURRENT_SCHEMA_VERSION));
+    } catch (err) {
+        console.warn('[Storage] Migration warning:', err);
+    }
+}
 
 // --- IndexedDB Structured Storage Layer for PWA & Service Worker ---
 const DB_NAME = 'DeadlineBuddyDB';
@@ -115,7 +168,7 @@ function initStorage() {
     }
 
     if (!localStorage.getItem(STORAGE_KEYS.SCHEDULES)) {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = formatLocalDateKey(new Date());
         const defaultSchedules = [
             { id: 301, title: 'Weekly Planning & Review', date: todayStr, startTime: '09:00', endTime: '09:45', categoryId: 1, location: 'Desk / Home', notes: 'Review upcoming tasks and priorities for the week', recurringDays: 'Mon' }
         ];
@@ -141,7 +194,7 @@ function initStorage() {
                 type: 'Work',
                 priority: 'High',
                 status: 'In Progress',
-                dueDate: tomorrow.toISOString().split('T')[0],
+                dueDate: formatLocalDateKey(tomorrow),
                 dueTime: '17:00',
                 notes: 'Share summary before end of day',
                 createdAt: new Date().toISOString(),
@@ -162,7 +215,7 @@ function initStorage() {
                 type: 'Finance',
                 priority: 'Medium',
                 status: 'Pending',
-                dueDate: inThreeDays.toISOString().split('T')[0],
+                dueDate: formatLocalDateKey(inThreeDays),
                 dueTime: '18:00',
                 notes: 'Save payment confirmation screenshot',
                 createdAt: new Date().toISOString(),
@@ -178,6 +231,8 @@ function initStorage() {
     if (!localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS)) {
         localStorage.setItem(STORAGE_KEYS.NOTIFICATIONS, JSON.stringify([]));
     }
+
+    runStorageMigrations();
 }
 
 // User Operations
@@ -916,11 +971,13 @@ function clearNotifications() {
     saveNotifications([]);
 }
 
-// Export Backup JSON
+// Export Backup JSON (excludes plaintext passwords)
 function exportBackupJSON() {
+    const safeAccounts = getAccounts().map(({ password, ...rest }) => rest);
     const data = {
+        schemaVersion: CURRENT_SCHEMA_VERSION,
         user: getUser(),
-        accounts: getAccounts(),
+        accounts: safeAccounts,
         theme: getTheme(),
         subjects: getSubjects(),
         categories: getSubjects(),
@@ -936,7 +993,7 @@ function exportBackupJSON() {
 
     const a = document.createElement('a');
     a.href = url;
-    a.download = `deadline-buddy-saved-records-${new Date().toISOString().split('T')[0]}.json`;
+    a.download = `deadline-buddy-saved-records-${formatLocalDateKey(new Date())}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -946,21 +1003,50 @@ function exportBackupJSON() {
     }
 }
 
-// Import Backup JSON
-function importBackupJSON(jsonStr) {
+// Import Backup JSON with validation and safe merge (preserves existing records if not duplicated)
+function importBackupJSON(jsonStr, options = { mode: 'merge' }) {
     try {
         const data = JSON.parse(jsonStr);
-        if (!data || typeof data !== 'object') {
+        if (!data || typeof data !== 'object' || Array.isArray(data)) {
             throw new Error('The selected file is not a valid Deadline Buddy backup.');
         }
-        if (data.user) saveUser(data.user);
-        if (data.accounts) saveAccounts(data.accounts);
+
+        const hasKnownPayload = ['tasks', 'categories', 'subjects', 'projects', 'schedules', 'user']
+            .some(k => data[k] !== undefined);
+        if (!hasKnownPayload) {
+            throw new Error('Backup file does not contain recognized Deadline Buddy records.');
+        }
+
+        const mergeById = (existing, incoming, validator) => {
+            if (!Array.isArray(incoming)) return existing;
+            const validIncoming = incoming.filter(validator);
+            if (options && options.mode === 'replace') return validIncoming;
+            const map = new Map(existing.map(item => [String(item.id), item]));
+            validIncoming.forEach(item => map.set(String(item.id), item));
+            return Array.from(map.values());
+        };
+
+        if (data.user && typeof data.user === 'object') saveUser(data.user);
         if (data.theme) saveTheme(data.theme);
-        if (data.categories || data.subjects) saveSubjects(data.categories || data.subjects);
-        if (data.projects) saveProjects(data.projects);
-        if (data.schedules) saveSchedules(data.schedules);
-        if (data.tasks) saveTasks(data.tasks);
-        if (data.notifications) saveNotifications(data.notifications);
+
+        const incomingCats = data.categories || data.subjects;
+        if (Array.isArray(incomingCats)) {
+            saveSubjects(mergeById(getSubjects(), incomingCats, c => c && c.id !== undefined && (c.name || c.subjectName)));
+        }
+        if (Array.isArray(data.projects)) {
+            saveProjects(mergeById(getProjects(), data.projects, p => p && p.id !== undefined && p.name));
+        }
+        if (Array.isArray(data.schedules)) {
+            saveSchedules(mergeById(getSchedules(), data.schedules, s => s && s.id !== undefined && s.title));
+        }
+        if (Array.isArray(data.tasks)) {
+            saveTasks(mergeById(getTasks(), data.tasks, t => t && t.id !== undefined && typeof t.title === 'string' && t.title.trim().length > 0));
+        }
+        if (Array.isArray(data.notifications)) {
+            saveNotifications(mergeById(getNotifications(), data.notifications, n => n && n.id !== undefined));
+        }
+
+        runStorageMigrations();
         if (typeof showFeedbackToast === 'function') {
             showFeedbackToast('Saved records restored successfully.', 'success');
         }
@@ -1179,7 +1265,7 @@ const Storage = {
         // Parse ISO dueDate into separate date + time parts so server calculateReminderDate works
         const dueDateISO = data.dueDate || new Date().toISOString();
         const dueDateObj = new Date(dueDateISO);
-        const dueDateStr  = dueDateObj.toISOString().split('T')[0]; // YYYY-MM-DD
+        const dueDateStr  = formatLocalDateKey(dueDateObj) || formatLocalDateKey(new Date());
         const dueTimeHrs  = String(dueDateObj.getHours()).padStart(2, '0');
         const dueTimeMins = String(dueDateObj.getMinutes()).padStart(2, '0');
         const dueTimeStr  = `${dueTimeHrs}:${dueTimeMins}`;          // HH:MM
@@ -1234,7 +1320,7 @@ const Storage = {
             if (data.dueDate) {
                 const dueDateObj = new Date(data.dueDate);
                 if (!isNaN(dueDateObj.getTime())) {
-                    dueDateStr  = dueDateObj.toISOString().split('T')[0];
+                    dueDateStr  = formatLocalDateKey(dueDateObj);
                     const hrs   = String(dueDateObj.getHours()).padStart(2, '0');
                     const mins  = String(dueDateObj.getMinutes()).padStart(2, '0');
                     dueTimeStr  = `${hrs}:${mins}`;

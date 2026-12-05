@@ -324,10 +324,10 @@
                                 <span class="badge ${urgency.badgeClass}" data-due-date="${t.dueDate}">${urgency.label}</span>
                             </div>
                             <h3 class="card-title-wrap" style="margin: 0 0 6px 0; font-size: 1.1rem; color: var(--text-heading);">
-                                <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${t.title}</a>
+                                <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${escapeHtml(t.title)}</a>
                             </h3>
                             <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${sub ? (sub.name || sub.subjectName) : 'General'}</strong>
+                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${escapeHtml(sub ? (sub.name || sub.subjectName) : 'General')}</strong>
                             </div>
                             ${subtasks.length > 0 ? `
                                 <div style="font-size: 0.8rem; color: var(--text-muted); background: var(--bg-main); padding: 6px 10px; border-radius: 6px; margin-bottom: 12px;">

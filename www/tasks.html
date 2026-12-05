@@ -161,6 +161,7 @@
                             <option value="Other">Other</option>
                         </select>
                     </div>
+                    <button type="button" class="btn btn-secondary" id="resetFiltersBtn" style="min-height: 44px; white-space: nowrap;">Reset Filters</button>
                 </div>
 
                 <!-- Tasks Grid -->
@@ -227,6 +228,17 @@
             searchInput.addEventListener('input', renderTasks);
             subjectFilter.addEventListener('change', renderTasks);
             typeFilter.addEventListener('change', renderTasks);
+
+            const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+            if (resetFiltersBtn) {
+                resetFiltersBtn.addEventListener('click', () => {
+                    searchInput.value = '';
+                    subjectFilter.value = 'All';
+                    if (projectFilter) projectFilter.value = 'All';
+                    typeFilter.value = 'All';
+                    filterByTab('All');
+                });
+            }
 
             renderTasks();
         });
@@ -334,13 +346,13 @@
                             </div>
 
                             <h3 class="card-title-wrap" style="margin: 0 0 6px 0; font-size: 1.1rem; color: var(--text-heading);">
-                                <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${t.title}</a>
+                                <a href="task-details.html?id=${t.id}" style="text-decoration: none; color: inherit;">${escapeHtml(t.title)}</a>
                             </h3>
                             <div class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
-                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${sub ? sub.name : 'General'}</strong>${proj ? ` &bull; 📁 <strong>${proj.name}</strong>` : ''} &bull; Priority: <span style="font-weight: 600; color: ${t.priority === 'High' ? 'var(--danger)' : t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)'};">${t.priority}</span>
+                                <span class="subject-meta-emoji" aria-hidden="true">🏷️</span> <strong>${escapeHtml(sub ? sub.name : 'General')}</strong>${proj ? ` &bull; 📁 <strong>${escapeHtml(proj.name)}</strong>` : ''} &bull; Priority: <span style="font-weight: 600; color: ${t.priority === 'High' ? 'var(--danger)' : t.priority === 'Medium' ? 'var(--warning)' : 'var(--success)'};">${escapeHtml(t.priority)}</span>
                             </div>
 
-                            ${t.description ? `<p class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">${t.description.length > 100 ? t.description.substring(0, 100) + '...' : t.description}</p>` : ''}
+                            ${t.description ? `<p class="card-meta-wrap" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.4; margin-bottom: 12px;">${escapeHtml(t.description.length > 100 ? t.description.substring(0, 100) + '...' : t.description)}</p>` : ''}
 
                             ${subtasks.length > 0 ? `
                                 <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; background: rgba(0,0,0,0.02); padding: 6px 10px; border-radius: 4px;">

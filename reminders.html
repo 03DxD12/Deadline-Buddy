@@ -736,8 +736,8 @@
             subjectSelect.innerHTML = '<option value="">General</option>' +
                 subjects.map(s => `<option value="${s.id}" data-name="${s.name || s.subjectName}">${s.name || s.subjectName}</option>`).join('');
 
-            // Set default date: today
-            document.getElementById('studyDate').value = new Date().toISOString().split('T')[0];
+            // Set default date: today (local timezone)
+            document.getElementById('studyDate').value = typeof toLocalDateKey === 'function' ? toLocalDateKey(new Date()) : new Date().toLocaleDateString('en-CA');
 
             const closeModal = () => modal.classList.add('hidden');
             openBtn.addEventListener('click', () => modal.classList.remove('hidden'));
@@ -763,7 +763,7 @@
                     await PushManagerService.createStudySession(sessionData);
                     closeModal();
                     form.reset();
-                    document.getElementById('studyDate').value = new Date().toISOString().split('T')[0];
+                    document.getElementById('studyDate').value = typeof toLocalDateKey === 'function' ? toLocalDateKey(new Date()) : new Date().toLocaleDateString('en-CA');
                     renderStudySessions();
                     if (typeof showFeedbackToast === 'function') {
                         showFeedbackToast('Study reminder scheduled on server.', 'success');
