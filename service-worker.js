@@ -1,4 +1,4 @@
-const CACHE_NAME = 'deadline-buddy-shell-v23';
+const CACHE_NAME = 'deadline-buddy-shell-v24';
 const APP_SHELL = [
     './',
     './index.html',
@@ -20,7 +20,7 @@ const APP_SHELL = [
     './js/pwa.js',
     './js/storage.js',
     './apple-touch-icon.png',
-    './images/deadline-buddy-logo.svg',
+    './images/deadline-buddy-logo.png',
     './images/icon-192.png',
     './images/icon-512.png',
     './images/subject-books.svg',
@@ -122,7 +122,7 @@ self.addEventListener('fetch', event => {
                         caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
                     }
                     return response;
-                }).catch(() => caches.match('./images/deadline-buddy-logo.svg'));
+                }).catch(() => caches.match('./images/deadline-buddy-logo.png'));
             })
         );
         return;

@@ -195,8 +195,8 @@ function fireBrowserNotification(title, message) {
         try {
             new Notification(title, {
                 body: message,
-                icon: 'images/deadline-buddy-logo.svg',
-                badge: 'images/deadline-buddy-logo.svg',
+                icon: 'images/deadline-buddy-logo.png',
+                badge: 'images/deadline-buddy-logo.png',
                 data: { url: 'reminders.html' }
             });
         } catch (error) {

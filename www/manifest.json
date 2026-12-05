@@ -35,9 +35,9 @@
       "purpose": "maskable"
     },
     {
-      "src": "images/deadline-buddy-logo.svg",
+      "src": "images/deadline-buddy-logo.png",
       "sizes": "any",
-      "type": "image/svg+xml",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
