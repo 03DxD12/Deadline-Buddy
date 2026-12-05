@@ -17,7 +17,7 @@ const STORAGE_KEYS = {
 
 const COMPLETED_TASK_KEEP_MS = 30 * 24 * 60 * 60 * 1000;
 const SCHEMA_VERSION_KEY = 'deadlinebuddy_schema_version';
-const CURRENT_SCHEMA_VERSION = 2;
+const CURRENT_SCHEMA_VERSION = 3;
 
 function formatLocalDateKey(dateInput) {
     const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
@@ -62,6 +62,11 @@ function runStorageMigrations() {
                 if (!u.name && u.fullName) u.name = u.fullName;
                 localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(u));
             }
+        }
+
+        // v2 -> v3: Ensure new Blue default applies on existing browsers unless user explicitly chose a theme
+        if (storedVer < 3 && !localStorage.getItem('deadlinebuddy_theme_user_set')) {
+            localStorage.setItem(STORAGE_KEYS.THEME, 'blue');
         }
 
         localStorage.setItem(SCHEMA_VERSION_KEY, String(CURRENT_SCHEMA_VERSION));
@@ -681,8 +686,12 @@ function getTheme() {
     return theme === 'pink' ? 'pink' : 'blue';
 }
 
-function saveTheme(theme) {
-    localStorage.setItem(STORAGE_KEYS.THEME, theme === 'pink' ? 'pink' : 'blue');
+function saveTheme(theme, isExplicit = true) {
+    const normalized = theme === 'pink' ? 'pink' : 'blue';
+    localStorage.setItem(STORAGE_KEYS.THEME, normalized);
+    if (isExplicit) {
+        localStorage.setItem('deadlinebuddy_theme_user_set', '1');
+    }
 }
 
 // Subject Operations

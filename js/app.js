@@ -195,7 +195,7 @@ function queueFeedbackToast(message, type = 'info', title = '') {
 window.queueFeedbackToast = queueFeedbackToast;
 
 function setupTooltips() {
-    const tooltipTargets = document.querySelectorAll('.icon-btn, .mobile-toggle, .password-toggle-btn, [aria-label]');
+    const tooltipTargets = document.querySelectorAll('.icon-btn, .mobile-toggle, .password-toggle-btn');
     tooltipTargets.forEach(target => {
         if (target.dataset.tooltip) return;
         const label = target.getAttribute('aria-label') || target.getAttribute('title');
